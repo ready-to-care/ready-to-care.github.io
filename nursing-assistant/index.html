@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ready to Care: Nursing Assistant</title>
 <meta name="description" content="A free interactive experience that helps you get ready to train and work as a nursing assistant (NA-C or CNA).">
+<meta name="robots" content="noindex">   <!-- draft: keeps search engines from listing it. Remove after the nurse review. -->
 <!--
   Ready to Care: Nursing Assistant - v0.3 draft (December 2026)
   Part of the Ready to Care series (one experience per job, each in its own folder).
@@ -278,6 +279,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .ask{font-size:1.12rem;margin:.2em 0 .7em}
 .deckcount{margin:0 0 6px}
 .clock{display:inline-block;background:#1d2a30;color:#ffd166;border-radius:6px;padding:3px 9px;margin-right:10px;font:700 1.05rem ui-monospace,Consolas,monospace;letter-spacing:.08em}
+.draftnote{display:inline-block;margin:.2em 0 0;padding:5px 14px;border-radius:99px;background:#fffbe9;border:1px solid #e3d39a;color:#2b2410;font-size:.9rem}
 .note{background:#fffbe9;border:1px solid #e3d39a;border-left:6px solid #e9b44c;border-radius:6px;padding:12px 16px;margin:0 0 14px;color:#2b2410}
 .note ul{margin:4px 0 0;padding-left:1.2em}
 .opts{display:grid;gap:9px}
@@ -372,6 +374,7 @@ ol.slots .slot::before{content:counter(s) ". "}
   <p>This is a practice tool. It does not replace training, medical advice, or your program's own rules. The people and stories are made up.</p>
   <p>Your answers stay in this browser tab only, until you close it. Nothing is sent anywhere.</p>
   <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.3 draft (December 2026)</p>
+  <p>Free to share and adapt for non-commercial use, with credit, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
 </div></footer>
 
 <script>
@@ -1259,7 +1262,8 @@ function renderHome() {
       <p class="job">Nursing Assistant</p>
       <p class="tagline">Your journey from student to your first shift</p>
       <p class="lead">Live the whole story: getting ready, class, skills lab, clinical, test day, and your first shift. At the end, you get a plan that shows what you're ready for and what to do next.</p>
-      <p class="muted">Your progress is saved until you close this tab. At the end, you can print your plan or save it as a PDF.</p></div></section>
+      <p class="muted">Your progress is saved until you close this tab. At the end, you can print your plan or save it as a PDF.</p>
+      <p class="draftnote"><b>Draft:</b> a nurse instructor is still reviewing the health content.</p></div></section>
     <section class="card maker" aria-label="Make your student"><div class="doll" id="doll">${avatarSvg(state.look, lookGear())}</div>
       <div class="looks"><h2>This is you</h2>${gear().scrubs ? '' : '<p class="muted">You will earn your scrubs along the way.</p>'}
         <p class="lk">Skin</p><div class="swrow" role="group" aria-label="Skin tone">${swatch('skin', SKIN, ['Light', 'Light medium', 'Medium', 'Medium dark', 'Dark'])}</div>

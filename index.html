@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ready to Care</title>
 <meta name="description" content="Free interactive experiences that help you get ready to train and work in health care.">
+<meta name="robots" content="noindex">   <!-- draft: keeps search engines from listing it. Remove after the nurse review. -->
 <!--
   Ready to Care: the front page of the series. Each experience lives in its own folder.
   To add one: put it in a new folder and copy one of the cards in the list below.
@@ -27,6 +28,7 @@ h2{font-size:1.15rem;margin:0 0 12px}
 .job svg{width:88px;height:88px}
 .job h3{margin:0;font-size:1.35rem}
 .job p{margin:4px 0 10px;color:var(--muted)}
+.draft{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:99px;background:#fffbe9;border:1px solid #e3d39a;color:#2b2410;font-size:.8rem}
 .play{display:inline-block;padding:8px 22px;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-weight:700}
 footer{border-top:1px solid var(--line);background:var(--surface);font-size:.85rem;color:var(--muted)}
 footer p{margin:10px 0}
@@ -43,13 +45,14 @@ footer p{margin:10px 0}
   <ul class="jobs">
     <li><a class="job" href="nursing-assistant/">
       <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="16" fill="#dcf4ef"/><path d="M20 12L8 22L14 34L19 31V56H45V31L50 34L56 22L44 12L32 31Z" fill="#7c2340"/><path d="M20 12L32 34L44 12" stroke="#b4607c" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M25 14V27C25 34 29 37 32 37C35 37 39 34 39 27V14" stroke="#26323a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="42" r="4" fill="#c8d2d8" stroke="#26323a" stroke-width="2"/></svg>
-      <div><h3>Nursing Assistant</h3><p>NA-C in Washington, CNA in other states. About 35 minutes.</p><span class="play">Start</span></div>
+      <div><h3>Nursing Assistant</h3><p>NA-C in Washington, CNA in other states. About 35 minutes. <b class="draft">Draft</b></p><span class="play">Start</span></div>
     </a></li>
   </ul>
 </main>
 <footer><div class="wrap">
   <p>Nothing you do is sent anywhere. Your progress stays only in your own browser tab.</p>
   <p>Created and developed by Joshua Porter · Built with help from Claude</p>
+  <p>Free to share and adapt for non-commercial use, with credit, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
 </div></footer>
 </body>
 </html>

@@ -23,6 +23,16 @@ Everything that changes from place to place (hours, test rules, program details)
 block near the top of each experience's `index.html`. Copy a block, change the words and numbers,
 and add its key to `PLACE_ORDER`.
 
+## Status
+
+Draft. A nurse instructor is still reviewing the health content.
+
 ## Credits
 
 Created and developed by Joshua Porter. Built with help from Claude.
+
+## License
+
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+You may share and adapt it for non-commercial use, as long as you give credit and share
+your version under the same license. See `LICENSE.md`.
