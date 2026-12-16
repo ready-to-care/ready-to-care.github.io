@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ready to Care: Nursing Assistant</title>
-<meta name="description" content="A free game that helps you get ready to train and work as a nursing assistant (NA-C or CNA).">
+<meta name="description" content="A free interactive experience that helps you get ready to train and work as a nursing assistant (NA-C or CNA).">
 <!--
   Ready to Care: Nursing Assistant - v0.3 draft (December 2026)
-  Part of the Ready to Care series (one game per job, each in its own folder).
-  A readiness game for people who plan to train as nursing assistants.
-  Built on the same engine as the "You & AI" game. Plain English (CEFR A2-B1).
+  Part of the Ready to Care series (one experience per job, each in its own folder).
+  A readiness experience for people who plan to train as nursing assistants.
+  Built on the same engine as "You & AI". Plain English (CEFR A2-B1).
   Layout of this file:
     1. PLACES    - everything that changes from one region or program to another
     2. AREAS     - the lines of the readiness report, and the player's own checklists
@@ -380,8 +380,8 @@ ol.slots .slot::before{content:counter(s) ". "}
 
 /* ============================================================
    1. PLACES: everything that changes from one region or program to another.
-   To adapt the game, copy the 'us' block, change the words and numbers, and
-   add its key to PLACE_ORDER. Text anywhere in the game can use {words} from here.
+   To adapt it, copy the 'us' block, change the words and numbers, and
+   add its key to PLACE_ORDER. Text anywhere in this file can use {words} from here.
    ============================================================ */
 const PLACE_ORDER = ['wa', 'us'];
 const PLACES = {
@@ -519,7 +519,7 @@ const FIT = [
 /* ============================================================
    3. QUESTIONS
    Shape: { q, o: [right answer, wrong, wrong], f: [why right, why wrong, why wrong], t: topic for the report }
-   The game mixes up the order. 'only' limits a question to one place.
+   The order is mixed up each time. 'only' limits a question to one place.
    ============================================================ */
 const NOTE = {
   title: 'Care note: Mrs. Lin, Room 12',
@@ -964,7 +964,7 @@ function roomSvg() {
    6. ENGINE: saved progress, screens, challenges, report
    ============================================================ */
 const N = STOPS.length;
-const STORE = 'ready-to-care-na-v1';   /* one name per game in the series, so their progress never mixes */
+const STORE = 'ready-to-care-na-v1';   /* one name per experience in the series, so their progress never mixes */
 /* Progress lives in this browser tab only (sessionStorage): it survives a refresh and is gone when the tab closes.
    mid holds the parts that are started but not finished: { p: challenge number, log: answers so far, m: place inside the challenge, on: 1 after the first answer } */
 const state = { place: null, look: { skin: 2, style: 1, hair: 0 }, done: {}, res: {}, mid: {}, checks: {}, plan: null, avatar: 0, fs: 'm', motion: null, speak: true, sound: false };

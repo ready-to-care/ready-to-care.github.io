@@ -1,15 +1,15 @@
 # Ready to Care
 
-Free games that help people get ready to train and work in health care.
-Each game is the journey of one student, from getting ready for training to their first shift on the job.
+Free interactive experiences that help people get ready to train and work in health care.
+Each one is the journey of one student, from getting ready for training to their first shift on the job.
 
-## Games
+## Experiences
 
 - **Nursing Assistant** (`nursing-assistant/`): NA-C in Washington State, CNA in other U.S. states.
   Six parts: getting ready, online class, skills lab, clinical, test day, and your first shift.
   At the end, players get a readiness report they can print.
 
-## About the games
+## About the experiences
 
 - Free, no sign-up, about 35 minutes
 - Works on phones, tablets, and computers, with no install
@@ -20,7 +20,7 @@ Each game is the journey of one student, from getting ready for training to thei
 ## Adapting for another region or program
 
 Everything that changes from place to place (hours, test rules, program details) is in the `PLACES`
-block near the top of each game's `index.html`. Copy a block, change the words and numbers,
+block near the top of each experience's `index.html`. Copy a block, change the words and numbers,
 and add its key to `PLACE_ORDER`.
 
 ## Credits
