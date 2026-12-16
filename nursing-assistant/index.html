@@ -7,7 +7,7 @@
 <meta name="description" content="A free interactive experience that helps you get ready to train and work as a nursing assistant (NA-C or CNA).">
 <meta name="robots" content="noindex">   <!-- draft: keeps search engines from listing it. Remove after the nurse review. -->
 <!--
-  Ready to Care: Nursing Assistant - v0.3 draft (December 2026)
+  Ready to Care: Nursing Assistant - v0.3.1 draft (December 2026)
   Part of the Ready to Care series (one experience per job, each in its own folder).
   A readiness experience for people who plan to train as nursing assistants.
   Built on the same engine as "You & AI". Plain English (CEFR A2-B1).
@@ -223,6 +223,14 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .doll.hop,.hero-token .bob.hop{animation:hello .9s ease-in-out}
 .maker{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center}
 .lk{margin:10px 0 4px;font-weight:700;font-size:.92rem}
+label.lk{display:block;margin-top:14px}
+.optional{font-weight:400;color:var(--muted)}
+.namein{width:100%;max-width:340px;font:inherit;padding:9px 12px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.namein:focus-visible{border-color:var(--accent)}
+.hint{margin:4px 0 0;font-size:.86rem;color:var(--muted)}
+.repname{margin:.2em 0 0;font-size:1.1rem}
+.namecard{margin:10px 0 0;padding:12px 14px;border:2px dashed var(--accent);border-radius:12px;background:var(--surface)}
+.namerow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.namerow .namein{flex:1 1 200px}
 .swrow{display:flex;gap:8px;flex-wrap:wrap}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line);background:var(--c);cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--accent)}
@@ -373,7 +381,7 @@ ol.slots .slot::before{content:counter(s) ". "}
 <footer><div class="wrap">
   <p>This is a practice tool. It does not replace training, medical advice, or your program's own rules. The people and stories are made up.</p>
   <p>Your answers stay in this browser tab only, until you close it. Nothing is sent anywhere.</p>
-  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.3 draft (December 2026)</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.3.1 draft (December 2026)</p>
   <p>Free to share and adapt for non-commercial use, with credit, under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
 </div></footer>
 
@@ -970,7 +978,10 @@ const N = STOPS.length;
 const STORE = 'ready-to-care-na-v1';   /* one name per experience in the series, so their progress never mixes */
 /* Progress lives in this browser tab only (sessionStorage): it survives a refresh and is gone when the tab closes.
    mid holds the parts that are started but not finished: { p: challenge number, log: answers so far, m: place inside the challenge, on: 1 after the first answer } */
-const state = { place: null, look: { skin: 2, style: 1, hair: 0 }, done: {}, res: {}, mid: {}, checks: {}, plan: null, avatar: 0, fs: 'm', motion: null, speak: true, sound: false };
+/* The learner's name is optional. It only appears on the readiness report (and its PDF file name),
+   so an instructor or program specialist can tell whose report it is. Like everything else, it stays in this tab. */
+const cleanName = s => String(s).replace(/[\u0000-\u001f<>\\/:*?"|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const state = { place: null, look: { skin: 2, style: 1, hair: 0 }, done: {}, res: {}, mid: {}, checks: {}, plan: null, avatar: 0, name: '', fs: 'm', motion: null, speak: true, sound: false };
 try {
   const s = JSON.parse(sessionStorage.getItem(STORE) || 'null');
   if (s && typeof s === 'object') {
@@ -978,6 +989,7 @@ try {
     if (s.look && SKIN[s.look.skin] && STYLES[s.look.style] && HAIR[s.look.hair]) state.look = { skin: s.look.skin, style: s.look.style, hair: s.look.hair };
     ['done', 'res', 'mid', 'checks', 'plan'].forEach(k => { if (s[k] && typeof s[k] === 'object') state[k] = s[k]; });
     if (s.avatar >= 0 && s.avatar <= N) state.avatar = s.avatar;
+    if (typeof s.name === 'string') state.name = cleanName(s.name);
     if (['m', 'l', 'xl'].includes(s.fs)) state.fs = s.fs;
     if (s.motion === 'on' || s.motion === 'off') state.motion = s.motion;
     if (s.speak === false) state.speak = false;
@@ -1268,7 +1280,10 @@ function renderHome() {
       <div class="looks"><h2>This is you</h2>${gear().scrubs ? '' : '<p class="muted">You will earn your scrubs along the way.</p>'}
         <p class="lk">Skin</p><div class="swrow" role="group" aria-label="Skin tone">${swatch('skin', SKIN, ['Light', 'Light medium', 'Medium', 'Medium dark', 'Dark'])}</div>
         <p class="lk">Hair</p><div class="choices" role="group" aria-label="Hair style">${STYLES.map((s, i) => `<button type="button" data-look="style" data-v="${i}" aria-pressed="${state.look.style === i}">${s}</button>`).join('')}</div>
-        <p class="lk">Hair color</p><div class="swrow" role="group" aria-label="Hair color">${swatch('hair', HAIR, ['Black', 'Brown', 'Light brown', 'Gray', 'Red'])}</div></div></section>
+        <p class="lk">Hair color</p><div class="swrow" role="group" aria-label="Hair color">${swatch('hair', HAIR, ['Black', 'Brown', 'Light brown', 'Gray', 'Red'])}</div>
+        <label class="lk" for="nameIn">Your name <span class="optional">(optional)</span></label>
+        <input class="namein" id="nameIn" type="text" maxlength="60" autocomplete="off" spellcheck="false" value="${esc(state.name)}" aria-describedby="nameHint">
+        <p class="hint" id="nameHint">It only goes on your readiness report, so you can share it with your instructor.</p></div></section>
     <h2 class="q">Where will you train?</h2>
     <div class="places">${PLACE_ORDER.map(k => { const W = PLACES[k]; return `<button type="button" class="place" data-pick="${k}"><span class="wsub">${esc(W.sub)}</span><span class="wname">${esc(W.name)}</span><span class="wdesc">${esc(W.desc)}</span><span class="btn">${state.place === k && hasWork() ? 'Keep playing' : 'Start here'}</span></button>`; }).join('')}</div>
     <p class="banner">Use <b>Settings</b> for bigger text, less motion, sound effects, or read-aloud buttons.</p></div>`;
@@ -1645,7 +1660,7 @@ function renderReport() {
   const ask = state.place === 'wa'
     ? ['When is the next class, and when is orientation?', 'What days and hours are class, lab, and clinical?', 'Where will my lab and clinical be?', 'What can you help with: tutoring, travel, child care, or a computer?', 'What jobs do your graduates get, and how much do they pay?']
     : ['Is this program approved by the state?', 'How many hours is it, and what does it cost?', 'What do I need to finish before day one?', 'How many of your students pass the state test on the first try?', 'What jobs do your graduates get, and how much do they pay?'];
-  app.innerHTML = `<div class="wrap report"><div class="rephead"><div class="doll small">${avatarSvg(state.look, gear())}</div><div><p class="eyebrow">My readiness report · ${T('{job}')} · ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p><p class="journeydone"><b>Journey complete!</b> You earned all six.</p><ul class="gearrow got6" aria-hidden="true">${STOPS.map(s => `<li class="got">${gearSvg(s.gear)}</li>`).join('')}</ul><h1>${H[0]}</h1><p class="lead">${H[1]}</p><p class="printonly">Name: ______________________________</p></div></div>
+  app.innerHTML = `<div class="wrap report"><div class="rephead"><div class="doll small">${avatarSvg(state.look, gear())}</div><div><p class="eyebrow">My readiness report · ${T('{job}')} · ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p><p class="journeydone"><b>Journey complete!</b> You earned all six.</p><ul class="gearrow got6" aria-hidden="true">${STOPS.map(s => `<li class="got">${gearSvg(s.gear)}</li>`).join('')}</ul><h1>${H[0]}</h1><p class="lead">${H[1]}</p><div id="nameBox">${nameBlock()}</div></div></div>
     <div class="card"><h2>Where I am today</h2><ul class="areas">${d.areas.map(x => `<li class="l${x.level}"><span class="an">${esc(x.name)}<small>${esc(x.text)}</small></span><span class="meter" aria-hidden="true"><i></i><i></i><i></i></span><span class="al">${LEVEL[x.level]}</span></li>`).join('')}</ul></div>
     ${list('Do these first', d.first, 'hot')}${list('Finish these', d.soon, '')}${list('Study these', d.study, '')}${list('Talk about these with someone who does this job', d.talk, '')}
     <div class="card todo"><h2>Questions to ask the program</h2><ul>${ask.map(q => `<li><span class="box" aria-hidden="true"></span><span>${esc(q)}</span></li>`).join('')}</ul></div>
@@ -1653,11 +1668,46 @@ function renderReport() {
     <p class="noprint"><b>Want to keep this report?</b> Print it or save it before you close this tab.</p>
     <p class="muted small">This is a practice tool to help you plan. It is not a test, and it does not decide who gets into a program. Nothing here is sent to anyone. If you want help, show this page to program staff.</p></div>`;
   document.getElementById('printBtn').addEventListener('click', () => window.print());
+  wireName();
   announce(H[0]);
   if (!state.cheered) { state.cheered = true; save(); setTimeout(() => confetti(true), 400); setTimeout(() => sfx('fanfare'), 400); setTimeout(() => hop(app.querySelector('.rephead .doll')), 600); }
 }
 
+/* ---------- the name on the report ---------- */
+function nameBlock(editing) {
+  if (state.name && !editing) return `<p class="repname">Name: <b>${esc(state.name)}</b> <button type="button" class="linkbtn noprint" id="nameEdit">Change</button></p>`;
+  return `<div class="namecard noprint"><label for="repName">${state.name ? '<b>Change your name</b>' : '<b>Sharing this report?</b> Add your name so your instructor knows it is yours.'} <span class="optional">(Optional)</span></label>
+    <div class="namerow"><input class="namein" id="repName" type="text" maxlength="60" autocomplete="off" spellcheck="false" value="${esc(state.name)}"><button type="button" class="btn" id="nameSave">${state.name ? 'Save' : 'Add my name'}</button></div></div>
+    ${state.name ? '' : '<p class="printonly">Name: ______________________________</p>'}`;
+}
+function wireName(editing) {
+  const box = document.getElementById('nameBox'); if (!box) return;
+  box.innerHTML = nameBlock(editing);
+  const edit = document.getElementById('nameEdit'), saveBtn = document.getElementById('nameSave'), inp = document.getElementById('repName');
+  if (edit) edit.addEventListener('click', () => { wireName(true); document.getElementById('repName').focus(); });
+  if (saveBtn) {
+    const done = () => {
+      state.name = cleanName(inp.value); save(); wireName();
+      const e2 = document.getElementById('nameEdit');
+      if (e2) { e2.focus(); announce('Your name is on your report.'); } else inp && document.getElementById('repName').focus();
+    };
+    saveBtn.addEventListener('click', done);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(); } });
+  }
+}
+/* A saved PDF is named after the page title, so the title carries the name and date while printing.
+   Year-month-day dates keep a folder of reports in order. */
+let normalTitle = document.title;
+window.addEventListener('beforeprint', () => {
+  if (view.name !== 'report') return;
+  const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  normalTitle = document.title;
+  document.title = 'Readiness Report - ' + (state.name ? state.name + ' - ' : '') + day;
+});
+window.addEventListener('afterprint', () => { document.title = normalTitle; });
+
 /* ---------- clicks ---------- */
+app.addEventListener('input', e => { if (e.target.id === 'nameIn') { state.name = cleanName(e.target.value); save(); } });
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-pick],[data-go],[data-stop],[data-look]');
   if (!el || el.disabled) return;
