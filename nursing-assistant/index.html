@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready to Care: Nursing Assistant</title>
+<meta name="description" content="A free game that helps you get ready to train and work as a nursing assistant (NA-C or CNA).">
+<!--
+  Ready to Care: Nursing Assistant - v0.3 draft (December 2026)
+  Part of the Ready to Care series (one game per job, each in its own folder).
+  A readiness game for people who plan to train as nursing assistants.
+  Built on the same engine as the "You & AI" game. Plain English (CEFR A2-B1).
+  Layout of this file:
+    1. PLACES    - everything that changes from one region or program to another
+    2. AREAS     - the lines of the readiness report, and the player's own checklists
+    3. QUESTIONS - all questions, cards, and puzzles
+    4. JOURNEY   - the six parts, the people, and the order of challenges
+    5. ART       - drawings, made in code
+    6. ENGINE    - saved progress, screens, challenges, report
+  Sources checked December 2026: a Washington NA-C student handbook (January 2027);
+  WAC 246-841A as amended by WSR 26-13-119 (effective July 1, 2026); the Washington State
+  Board of Nursing NAC Candidate Handbook (DOH 669-453, July 2026); 42 CFR 483.152 and
+  483.154; U.S. Bureau of Labor Statistics, Occupational Outlook Handbook (August 2026).
+  Clinical content needs review by a nurse instructor before students use it.
+-->
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:100%;-webkit-text-size-adjust:100%}
+html.fs-l{font-size:112.5%}
+html.fs-xl{font-size:125%}
+:root{
+  --bg:#eef9f6;--surface:#ffffff;--ink:#12302f;--muted:#47615f;--accent:#0b7480;--accent-ink:#ffffff;
+  --line:#cbe3de;--good:#2c7a1f;--goodbg:#e8f6df;--ok:#7a5600;--okbg:#fbf1d6;--bad:#a1342a;--badbg:#fbe8e5;
+  --path:#5f8682;--focus:#b3441f;
+  --head:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:14px;
+}
+body{margin:0;background:linear-gradient(#cff1ee,#eef9f6 460px,#f5fbee) no-repeat var(--bg);color:var(--ink);font:1.0625rem/1.55 var(--body);min-height:100vh;display:flex;flex-direction:column;transition:background-color .3s,color .3s}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0 0 .4em}
+h1{font-size:1.75rem}
+h2{font-size:1.2rem}
+h3{font-size:1.05rem}
+p{margin:0 0 .8em}
+.skip{position:absolute;left:-999px;top:0;background:var(--surface);padding:8px 12px;z-index:60}
+.skip:focus{left:8px;top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)}
+.eyebrow{font:700 .8rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .35em}
+
+/* top bar + settings */
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:8px;min-height:58px;position:relative}
+.brand{background:none;border:0;padding:6px 0;font:700 1rem var(--head);color:var(--ink);cursor:pointer;white-space:nowrap}
+.brand:disabled{cursor:default;color:var(--ink);opacity:1}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+.setpanel{position:absolute;right:16px;top:calc(100% + 6px);width:min(340px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px rgba(0,0,0,.18);padding:16px;z-index:30}
+.setpanel fieldset{border:0;padding:0;margin:0 0 14px}
+.setpanel legend{font-weight:700;margin-bottom:6px}
+.choices{display:flex;gap:6px;flex-wrap:wrap}
+.choices button{flex:1 1 auto;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:600 .95rem var(--body);cursor:pointer}
+.choices button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:var(--r);border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:600 1rem var(--body);cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:transparent;color:var(--accent)}
+.btn.small{min-height:42px;padding:6px 14px;font-size:.92rem}
+.btn.mapbtn{background:var(--surface);color:var(--accent);min-width:210px;box-shadow:0 2px 6px rgba(11,116,128,.16)}
+.btn.big{min-height:56px;font-size:1.1rem;padding:12px 28px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:10px 4px;min-height:44px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.center{justify-content:center;text-align:center}
+.say{background:none;border:1px solid var(--line);border-radius:99px;min-width:40px;min-height:36px;padding:2px 10px;margin-left:6px;color:var(--accent);cursor:pointer;vertical-align:middle}
+.say svg{width:16px;height:16px;vertical-align:-3px}
+html.nospeak .say{display:none}
+
+main{flex:1;padding:20px 0 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:16px 0}
+
+/* home */
+.hero{margin:8px 0 18px}
+.lead{font-size:1.08rem}
+.banner{font-size:.92rem;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;color:var(--muted)}
+.wbody{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;flex:1}
+.wname{font:700 1.2rem var(--head)}
+.wsub{font:700 .8rem system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.wdesc{flex:1;margin-bottom:6px}
+
+/* map */
+.maptop{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin:6px 0 12px}
+.maptop .intro{flex:1 1 260px}
+.map{position:relative;max-width:440px;margin:0 auto;aspect-ratio:360/600;border-radius:var(--r);overflow:hidden;border:2px solid var(--line)}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.seg{fill:none;stroke:var(--path);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 11}
+.seg.walked{stroke:var(--accent);stroke-dasharray:none;opacity:.9}
+.mk{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid var(--path);background:var(--surface);color:var(--muted);font:700 1rem system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+.mk.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mk.current{border-color:var(--accent);color:var(--accent);animation:pulse 2s infinite}
+.mk:disabled{cursor:default}
+.mk.start{width:34px;height:34px;font-size:.9rem}
+.mkl{position:absolute;transform:translateY(-50%);max-width:44%;font:600 .8rem/1.25 system-ui,sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:3px 8px;z-index:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.mkl.locked{color:var(--muted);cursor:default}
+.hero-token{position:absolute;width:44px;height:44px;transform:translate(-50%,-115%);z-index:3;pointer-events:none}
+.hero-token .ht{width:100%;height:100%;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);border:3px solid var(--surface);display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.hero-token .bob{width:100%;height:100%;animation:bob 1.6s ease-in-out infinite}
+.hero-token svg{width:22px;height:22px;color:var(--accent-ink);transform:rotate(45deg)}
+
+/* stop */
+.stoptop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:8px 0 14px;flex-wrap:wrap}
+.steps li{font:700 .8rem system-ui,sans-serif;padding:5px 12px;border-radius:99px;border:2px solid var(--line);color:var(--muted)}
+.steps li.on{border-color:var(--accent);color:var(--accent)}
+.steps li.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.line{display:flex;gap:12px;align-items:flex-start;margin:12px 0;animation:rise .4s ease-out}
+.face{width:52px;height:52px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 1.3rem var(--head)}
+.face svg{width:42px;height:42px}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:4px var(--r) var(--r) var(--r);padding:10px 14px;max-width:560px}
+.gname{font:700 .85rem system-ui,sans-serif;margin-bottom:.2em;color:var(--muted)}
+.bubble p:last-child{margin:0}
+.q{font-size:1.15rem}
+
+/* feedback */
+.fb{border-left:5px solid var(--line);background:var(--bg);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin:10px 0;animation:rise .3s ease-out}
+.fb b{display:block;font:700 .85rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.fb.good{border-color:var(--good);background:var(--goodbg)} .fb.good b{color:var(--good)}
+.fb.ok{border-color:var(--ok);background:var(--okbg)} .fb.ok b{color:var(--ok)}
+.fb.bad{border-color:var(--bad);background:var(--badbg)} .fb.bad b{color:var(--bad)}
+.fb p{margin:0}
+.key{border:2px solid var(--accent);border-radius:var(--r);padding:10px 14px;margin:14px 0}
+
+/* gather */
+.bag{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--bg);border:2px dashed var(--accent);border-radius:var(--r);padding:12px;margin:10px 0 16px}
+.bag .bagicon{width:48px;height:48px;color:var(--accent);flex:none}
+.bag .bagicon svg{width:100%;height:100%}
+.bag .bagicon.bump{animation:pop .45s ease-out}
+.slots{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.slot{min-height:38px;border:2px dashed var(--line);border-radius:10px;padding:6px 10px;font-size:.92rem;color:var(--muted)}
+.slot.full{border-style:solid;border-color:var(--good);background:var(--goodbg);color:var(--ink);font-weight:600;animation:pop .45s ease-out}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.gcard{text-align:left;min-height:64px;padding:12px 14px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.gcard:hover{border-color:var(--accent)}
+.gcard.nope{opacity:.6;cursor:default;box-shadow:none}
+.gcard .tag{display:block;font:700 .75rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--bad)}
+
+/* deal (sorting cards) */
+.deal{display:flex;flex-direction:column;align-items:center;margin:10px 0 14px}
+.deckcount{font:700 .85rem system-ui,sans-serif;color:var(--muted);margin-bottom:6px}
+.dcard{width:min(100%,460px);min-height:110px;display:grid;place-items:center;text-align:center;padding:16px 18px;border-radius:var(--r);border:2px solid var(--accent);background:var(--surface);font-weight:700;font-size:1.1rem;box-shadow:0 6px 0 var(--line),0 10px 24px rgba(0,0,0,.08);animation:deal .45s ease-out}
+.dcard p{margin:0}
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bucket{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:120px;padding:10px 6px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;position:relative}
+.bucket:hover{border-color:var(--accent)}
+.bucket .bicon{width:38px;height:38px;color:var(--accent)}
+.bucket .bicon svg{width:100%;height:100%}
+.bucket .blabel{font:700 1rem var(--head);text-align:center}
+.bucket .bgloss{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.3}
+.bucket .bcount{position:absolute;top:6px;right:8px;min-width:24px;height:24px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font:700 .8rem/24px system-ui,sans-serif;text-align:center}
+.bucket .bcount.bump{animation:pop .45s ease-out}
+.bucket.tried{opacity:.5;cursor:default;border-style:dashed}
+
+/* prize */
+.real{border:2px dashed var(--accent);border-radius:var(--r);padding:12px 16px;margin:16px 0}
+.real .label{font:700 .8rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:.3em}
+.real p:last-child{margin:0}
+.reward{display:flex;flex-direction:column;align-items:center;text-align:center;margin:20px 0 6px}
+.reward h2{margin-top:14px}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+
+footer{border-top:1px solid var(--line);background:var(--surface);font-size:.82rem;color:var(--muted);padding:14px 0 18px}
+footer p{margin:0 0 .4em}
+
+@media (hover:none) and (pointer:coarse){.kbtip{display:none}}
+/* drag and drop */
+.gcard,.dcard,.mbtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dcard{cursor:grab}
+.dragsrc{opacity:.35}
+.dragghost{position:fixed;z-index:70;pointer-events:none;box-shadow:0 14px 30px rgba(0,0,0,.28);opacity:.96;transition:none}
+.dropover{outline:3px dashed var(--accent);outline-offset:3px;background:color-mix(in srgb,var(--accent) 14%,var(--bg))!important}
+.hint{font-size:.9rem;color:var(--muted);margin:.2em 0 .8em}
+.say.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes deal{from{transform:translateY(-24px) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 28%,transparent)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06)}60%{transform:scale(1.04,.95)}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.78}}
+@keyframes ring{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.07);opacity:.9}}
+@keyframes fillup{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes spinin{from{transform:rotate(-12deg) scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes assemble{from{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6);opacity:0}to{transform:none;opacity:1}}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
+@media (max-width:560px){
+  h1{font-size:1.5rem}.card{padding:14px}
+  .buckets{grid-template-columns:1fr}
+  .bucket{display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:0;align-items:center;min-height:62px;padding:10px 48px 10px 14px;text-align:left}
+  .bucket .bicon{width:32px;height:32px;grid-row:1 / span 2}
+  .bucket .blabel{text-align:left}
+  .bucket .bgloss{text-align:left}
+  .bucket .bcount{top:50%;margin-top:-12px;right:12px}
+}
+@media (max-width:440px){.topbar .btn.small{padding:6px 10px}}
+
+/* ---------- Ready to Care: home, student, places ---------- */
+.hero .title{font-size:clamp(2.4rem,9vw,3.6rem);line-height:1.05;margin:.1em 0 .15em;letter-spacing:-.01em;color:var(--accent)}
+.hero .job{display:inline-block;margin:0 0 .7em;padding:4px 14px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font:700 1.05rem var(--head);letter-spacing:.02em}
+.hero .tagline{font:700 1.2rem/1.35 var(--head);margin:0 0 .6em}
+.small{font-size:.88rem}
+.doll{width:180px;margin:0 auto;line-height:0}
+.doll.small{width:112px;flex:none;margin:0}
+.doll.bump{animation:pop .6s ease-out}
+.doll svg{width:100%;height:auto}
+@keyframes hello{0%,55%,100%{transform:none}25%{transform:translateY(-18px)}75%{transform:translateY(-9px)}}
+.doll.hop,.hero-token .bob.hop{animation:hello .9s ease-in-out}
+.maker{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center}
+.lk{margin:10px 0 4px;font-weight:700;font-size:.92rem}
+.swrow{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line);background:var(--c);cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--accent)}
+.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:12px 0 16px}
+.place{display:flex;flex-direction:column;gap:4px;text-align:left;padding:18px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.place:hover{border-color:var(--accent)}
+.place .btn{align-self:flex-start;pointer-events:none;margin-top:10px}
+
+/* map */
+.maptop{flex-wrap:nowrap;align-items:center}
+.hero-token{width:52px;height:52px}
+.hero-token .bob{border-radius:50%;overflow:hidden;background:#fff;border:3px solid var(--accent);box-shadow:0 4px 10px rgba(0,0,0,.3);line-height:0}
+.hero-token svg{width:100%;height:100%;transform:none}
+.gearrow{list-style:none;display:flex;gap:6px;padding:0;margin:8px 0 0;flex-wrap:wrap}
+.gearrow li{width:40px;height:40px;border:2px dashed var(--line);border-radius:10px;padding:4px;line-height:0}
+.gearrow li.got{border-style:solid;border-color:var(--accent);background:var(--surface)}
+.journeydone{display:inline-block;margin:6px 0 0;padding:4px 12px;border-radius:99px;background:var(--goodbg);color:var(--good);font-size:.95rem}
+.gearrow.got6{margin:8px 0 6px}
+.facts{margin:0}
+.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:9px 0;border-top:1px solid var(--line)}
+.facts dt{font-weight:700}.facts dd{margin:0}
+
+/* story and scenes */
+#puzzle,.steps,.actions{scroll-margin-top:72px}
+.face{background:#cdeee8;overflow:hidden;width:60px;height:60px}
+.face svg{width:100%;height:100%}
+.scene{border-radius:var(--r);overflow:hidden;margin:10px 0 4px;line-height:0;border:1px solid var(--line)}
+.scene svg{width:100%;height:auto;display:block}
+.pcap{font-weight:700;font-size:.95rem;margin:4px 0 12px}
+.scene.oops{animation:shake .4s}
+.germ{transition:opacity .5s}
+.germ .gb{transform-box:fill-box;transform-origin:center;animation:wig 1.6s ease-in-out infinite}
+.germ:nth-of-type(2n) .gb{animation-delay:-.7s}
+.germ.gone{opacity:0}
+.sc-wash.oops .gb{animation:hop .5s ease-in-out 2}
+.suds,.water,.shine,.lit{transition:opacity .4s}
+@keyframes wig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-2px)}}
+@keyframes hop{0%,100%{transform:none}50%{transform:translateY(-9px) scale(1.12)}}
+.duo{background:linear-gradient(#c9eef0,#eaf8e2);padding:10px 0 0}.duo svg{width:170px;margin:0 auto}
+.cams{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#0c4a52;padding:7px}
+.cam{position:relative;aspect-ratio:4/3;background:#17636c;border-radius:6px;overflow:hidden;display:grid;place-items:center;color:#dbe8ec;font:600 .72rem/1.2 system-ui,sans-serif;text-align:center}
+.cam .on{display:none;position:absolute;inset:0;background:#d9f3ec;place-items:end center}
+.cam.live .on{display:grid;animation:pop .5s ease-out}
+.cam .on svg{height:100%;width:auto}
+.door.open .lit{opacity:1}.door.open .lamp{fill:#3fae3a}
+.sun{transform:translate(var(--x),var(--y));transition:transform 1s ease-in-out}
+.ticks{display:flex;gap:6px;padding:8px;flex-wrap:wrap;background:var(--bg)}
+.sc-tick{border:0}
+.tk{width:32px;height:32px;border-radius:50%;border:2px dashed var(--line);color:transparent;padding:4px}
+.tk.on{background:var(--good);border:2px solid var(--good);color:#fff;animation:pop .4s ease-out}
+.rd{transition:stroke-dasharray .7s}
+
+/* questions */
+.ask{font-size:1.12rem;margin:.2em 0 .7em}
+.deckcount{margin:0 0 6px}
+.clock{display:inline-block;background:#1d2a30;color:#ffd166;border-radius:6px;padding:3px 9px;margin-right:10px;font:700 1.05rem ui-monospace,Consolas,monospace;letter-spacing:.08em}
+.note{background:#fffbe9;border:1px solid #e3d39a;border-left:6px solid #e9b44c;border-radius:6px;padding:12px 16px;margin:0 0 14px;color:#2b2410}
+.note ul{margin:4px 0 0;padding-left:1.2em}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:54px;padding:10px 14px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.opt:hover{border-color:var(--accent)}
+.opt .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--muted);display:grid;place-items:center;font:700 .85rem system-ui,sans-serif}
+.opt.tried{opacity:.6;border-style:dashed;cursor:default}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt[aria-disabled=true]{cursor:default}
+ol.slots{counter-reset:s}
+ol.slots .slot{counter-increment:s}
+ol.slots .slot::before{content:counter(s) ". "}
+.buckets.b2{grid-template-columns:1fr 1fr}
+.cards{margin-top:10px}
+
+/* checklist, sliders, room */
+.checks fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+.checks legend{font-weight:700;padding:0;float:left;width:100%}
+.checks legend+*{clear:both}
+.checks p{margin:2px 0 8px}
+.checks .choices button{flex:1 1 100px}
+.checks .tip{margin:8px 0 0;font-size:.95rem;border-left:4px solid var(--ok);background:var(--okbg);padding:8px 12px;border-radius:0 8px 8px 0}
+.checks .tip:empty{display:none}
+.weekbar{display:flex;height:34px;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(45deg,#fff 0 6px,var(--goodbg) 6px 12px);border:1px solid var(--line)}
+.weekbar span{transition:width .2s;border-right:1px solid #fff}
+.sliders{display:grid;gap:12px;margin-top:14px}
+.sliders label{display:grid;grid-template-columns:16px 1fr auto;gap:2px 10px;align-items:center;font-weight:600}
+.sliders .dot{width:14px;height:14px;border-radius:4px}
+.sliders input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--accent);margin:0}
+.sliders output{font-weight:700;font-variant-numeric:tabular-nums}
+.room{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);line-height:0}
+.room svg{width:100%;height:auto;display:block}
+.spot{position:absolute;background:transparent;border:0;border-radius:10px;cursor:pointer;padding:0}
+.spot:focus-visible{background:rgba(255,255,255,.35)}
+.spot.fixed::after,.spot.fine::after{content:"\2713";position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;background:var(--good);color:#fff;font:700 .8rem/22px system-ui,sans-serif;text-align:center}
+.spot.fine::after{content:"ok";background:#8a97a0}
+.r-locked,.r-callok,.ok-wheel .r-lock,.ok-call .r-call,.ok-spill .r-spill,.ok-glove .r-glove{opacity:0}
+.ok-wheel .r-locked,.ok-call .r-callok{opacity:1}
+.r-bedhi{transition:transform .8s}
+.ok-bed .r-bedhi{transform:translateY(16px)}
+.r-cord,.r-cordok{transition:opacity .5s}.r-cordok,.ok-cord .r-cord{opacity:0}.ok-cord .r-cordok{opacity:1}
+.r-spill,.r-glove,.r-lock,.r-locked,.r-call,.r-callok{transition:opacity .5s}
+.roomlist .fixed{border-color:var(--good);background:var(--goodbg)}
+.roomlist .fine{opacity:.6}
+
+/* prize and report */
+.dress{display:flex;align-items:center;justify-content:center;gap:10px}
+.newgear{width:96px;background:var(--surface);border:3px solid var(--accent);border-radius:20px;padding:12px;line-height:0;animation:spinin 1s cubic-bezier(.2,.8,.3,1.2)}
+.rephead{display:flex;gap:18px;align-items:center}
+.areas{list-style:none;margin:0;padding:0}
+.areas li{display:grid;grid-template-columns:1fr 92px 112px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.areas small{display:block;color:var(--muted);font-size:.86rem}
+.an{font-weight:700}
+.al{font-weight:700;font-size:.95rem}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.meter i{height:12px;border-radius:4px;background:var(--line)}
+.l0 .al{color:var(--bad)}.l1 .al{color:var(--ok)}.l2 .al{color:var(--good)}
+.l0 .meter i:nth-child(-n+1){background:var(--bad)}.l1 .meter i:nth-child(-n+2){background:#c08a12}.l2 .meter i{background:var(--good)}
+.todo ul{list-style:none;margin:0;padding:0}
+.todo li{display:flex;gap:12px;padding:8px 0}
+.todo .box{flex:none;width:20px;height:20px;border:2px solid var(--muted);border-radius:5px;margin-top:3px}
+.todo.hot{border:2px solid var(--bad)}
+.printonly{display:none}
+@media (max-width:560px){
+  .maker{grid-template-columns:1fr}.doll{width:150px}.doll.small{width:92px}
+  .facts div{grid-template-columns:1fr}
+  .areas li{grid-template-columns:1fr auto}.areas .meter{display:none}
+  .cam{font-size:.6rem}.rephead{align-items:flex-start}
+  .buckets.b2{grid-template-columns:1fr 1fr}
+}
+@media (max-width:440px){.brand{font-size:15px}.topbar .wrap{gap:6px}.topbar .btn.small{font-size:14px;padding:6px 9px}}
+@media print{
+  .topbar,footer,.noprint,.skip,.say,#confetti{display:none!important}.printonly{display:block;margin-top:8px}
+  body{background:#fff;font-size:11pt}.wrap{max-width:none;padding:0}main{padding:0}
+  .card{break-inside:avoid;box-shadow:none;margin:8px 0;padding:10px 14px}.todo li,.areas li{break-inside:avoid;padding:4px 0}
+  .meter i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<header class="topbar"><div class="wrap">
+  <button class="brand" id="brandBtn" type="button" aria-label="Ready to Care: Nursing Assistant">Ready to Care</button>
+  <span class="spacer"></span>
+  <button class="btn secondary small" id="placeBtn" type="button" hidden>My student</button>
+  <button class="btn secondary small" id="setBtn" type="button" aria-expanded="false" aria-controls="setPanel">Settings</button>
+  <div class="setpanel" id="setPanel" hidden role="region" aria-label="Settings"></div>
+</div></header>
+<main id="app" tabindex="-1"></main>
+<div class="sr" id="sr" aria-live="polite"></div>
+<footer><div class="wrap">
+  <p>This is a practice tool. It does not replace training, medical advice, or your program's own rules. The people and stories are made up.</p>
+  <p>Your answers stay in this browser tab only, until you close it. Nothing is sent anywhere.</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude · Version 0.3 draft (December 2026)</p>
+</div></footer>
+
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   1. PLACES: everything that changes from one region or program to another.
+   To adapt the game, copy the 'us' block, change the words and numbers, and
+   add its key to PLACE_ORDER. Text anywhere in the game can use {words} from here.
+   ============================================================ */
+const PLACE_ORDER = ['wa', 'us'];
+const PLACES = {
+  wa: {
+    name: 'Washington State', sub: 'NA-C program',
+    desc: 'Uses Washington rules and one 8-week NA-C program as the example.',
+    v: {
+      job: 'NA-C', jobLong: 'Nursing Assistant-Certified', aJob: 'an NA-C',
+      board: 'the Washington State Board of Nursing', passMark: '75%',
+      hoursTotal: '147', weeks: '8',
+      lateRule: 'In this program, missed class work is due within 72 hours.',
+      reportLaw: 'Once you are an NA-C, the law says you must report abuse to the state yourself.',
+      restRule: 'This program asks for 8 hours of rest between a work shift and clinical.',
+      examWho: 'Credentia'
+    },
+    busyWeek: 34,
+    busyNote: 'This is a busy week: four 6-hour online classes (24 hours) plus one skills lab day (about 10 hours).',
+    glance: [
+      ['Length', '8 weeks, full time. 147 hours in all.'],
+      ['Online class', '66 hours on Zoom. Each class is 6 hours, three or four days a week. Your camera stays on.'],
+      ['Skills lab', '41 hours of practice, one day a week for 4 weeks. Labs are in person.'],
+      ['Clinical', '40 hours in a real care setting, over 4 or 5 days. Each day is 8 or 10 hours.'],
+      ['Grade to pass', '75% or higher.'],
+      ['Attendance', 'Every hour counts. If you miss more than 2 days of class, you may need to join a later group.'],
+      ['Skills test', '5 of the 22 skills you learn, in 35 minutes. Handwashing is always one of them.'],
+      ['Knowledge test', 'Online, on a computer with a webcam, in a private room. You can ask for an oral version.'],
+      ['Tries', 'The state allows 4 tries for each test. This program pays for the first 2.']
+    ],
+    glanceNote: 'Program details are from a January 2027 student handbook. State test details are from the Washington State Board of Nursing candidate handbook (July 2026). Rules can change, so always check with your program.'
+  },
+  us: {
+    name: 'Another U.S. state', sub: 'CNA program',
+    desc: 'Uses the national rules that every state must meet. Your program will have its own details.',
+    v: {
+      job: 'CNA', jobLong: 'Certified Nursing Assistant', aJob: 'a CNA',
+      board: 'your state', passMark: 'the passing grade',
+      hoursTotal: '75 or more', weeks: 'several',
+      lateRule: 'Ask your program how long you have to make up missed work.',
+      reportLaw: 'Once you are working, the law may say you must report abuse to the state yourself. Learn the rule where you live.',
+      restRule: 'Ask your program how many hours of rest you need before clinical.',
+      examWho: 'the testing company your state uses'
+    },
+    busyWeek: 25,
+    busyNote: 'This is only an example. Ask your program how many hours a busy week has, then move this slider.',
+    glance: [
+      ['Length', 'At least 75 hours. Many states ask for more.'],
+      ['Before you meet patients', 'At least 16 hours of training on safety, infection control, communication, and patient rights.'],
+      ['Hands-on practice', 'At least 16 hours, with a nurse supervising.'],
+      ['Skills test', 'You show skills picked at random. A nurse watches and scores you.'],
+      ['Knowledge test', 'You can choose a written or an oral test.'],
+      ['Tries', 'At least 3. Your state may allow more.'],
+      ['After you pass', 'Your name goes on your state\'s nurse aide registry.']
+    ],
+    glanceNote: 'These are the federal minimums (42 CFR 483.152 and 483.154). Your state and your program may ask for more, so always check with them.'
+  }
+};
+const JOB_FACTS = [
+  ['Where people work', 'Across the U.S., about 36% work in nursing homes and 32% in hospitals. Others work in assisted living and home care.'],
+  ['The work', 'Bathing, dressing, toileting, meals, moving people safely, vital signs, and noticing changes.'],
+  ['The hard parts', 'It is physical, and the injury rate is one of the highest of any job. Many people work nights, weekends, or holidays.'],
+  ['Pay', 'The middle wage for nursing assistants in the U.S. was $42,260 a year in May 2025. Pay is different from place to place.'],
+  ['Where it can lead', 'Many people build a career in this job. Others go on to medical assisting, nursing, or other health care work.']
+];
+
+/* ============================================================
+   2. READINESS AREAS: the lines of the report at the end.
+   kind 'score' = first-try answers; 'self' = the player's own checklist.
+   ============================================================ */
+const AREAS = {
+  paper: { name: 'Paperwork and health records', kind: 'self' },
+  time:  { name: 'Time and support', kind: 'self' },
+  study: { name: 'Reading, math, and study habits', help: 'Practice a little each day. Ask the program about tutoring before class starts.' },
+  basics:{ name: 'Health care basics', help: 'Look back at your notes from your first health care course.' },
+  safe:  { name: 'Safety and clean hands', help: 'Play Part 3 again. Practice the handwashing steps at home until they feel automatic.' },
+  role:  { name: 'Your role on the care team', help: 'Play Part 4 again. Remember: do what you were trained to do, and tell the nurse about changes.' },
+  path:  { name: 'The path to certification', help: 'Play Part 5 again, and look at "The facts" page.' },
+  judge: { name: 'Good choices on a shift', help: 'Play Part 6 again. Talk about these moments with someone who does this work.' },
+  fit:   { name: 'Knowing what the job is like', kind: 'self' }
+};
+const AREA_ORDER = ['paper', 'time', 'study', 'basics', 'safe', 'role', 'path', 'judge', 'fit'];
+
+/* Checklists the player answers about their own life: 2 = done, 1 = working on it, 0 = need help */
+const CHECKS = {
+  paper: {
+    wa: [
+      ['shots', 'Vaccine records', 'Hepatitis B (records and a blood test), MMR, chickenpox, and this season\'s flu shot.', 'Ask your clinic for your records now. A blood test can take time.'],
+      ['tb', 'TB test', 'A blood test is best (QuantiFERON). A 2-step skin test also works.', 'Book it early. A 2-step skin test takes more than one week.'],
+      ['cpr', 'CPR card', 'It must be from the American Heart Association.', 'Find an American Heart Association class near you. Other cards may not count.'],
+      ['bg', 'Background check', 'You sign a form, and the program checks your record.', 'Worried about something on your record? Ask program staff early, in private.'],
+      ['engl', 'English placement', 'You may need to show your English level with a placement test or a school transcript.', 'Ask program staff if you need a placement test, and ask about tutoring.'],
+      ['forms', 'Program forms', 'All forms signed and uploaded before day one.', 'Ask for the upload link, and make a list of every form.'],
+      ['ssn', 'State application', 'You will need a Social Security number to apply for your credential.', 'Have questions about this? Ask program staff before class starts.'],
+      ['orient', 'Orientation day', 'You must go to orientation. If you miss it, you can\'t start.', 'Put the date in your calendar, and ask for that time off now.']
+    ],
+    us: [
+      ['shots', 'Vaccine records', 'Most care settings ask for proof of vaccines. Ask your program which ones.', 'Ask your clinic for your records now. They can take time.'],
+      ['tb', 'TB test', 'Most care settings ask for one.', 'Book it early. Some kinds take more than one week.'],
+      ['cpr', 'CPR card', 'Many programs ask for one. Ask which kind they accept.', 'Ask your program which CPR class counts before you pay for one.'],
+      ['bg', 'Background check', 'Most programs and employers check your record.', 'Worried about something on your record? Ask program staff early, in private.'],
+      ['engl', 'Reading and English', 'Some programs have a reading test before you start.', 'Ask if there is a test, and if tutoring is available.'],
+      ['forms', 'Program forms', 'All forms signed and turned in before day one.', 'Make a list of every form and its due date.'],
+      ['ssn', 'State application', 'Ask what ID you need to apply in your state.', 'Ask program staff what you need before class starts.'],
+      ['orient', 'First day or orientation', 'Know the date, the time, and the place.', 'Put the date in your calendar, and ask for that time off now.']
+    ]
+  },
+  time: {
+    wa: [
+      ['comp', 'A laptop or desktop with a camera', 'You can\'t join class on a phone or tablet.', 'Ask the program, your library, or a digital skills program about borrowing a computer.'],
+      ['room', 'A quiet place with good internet', 'Your camera is on for 6 hours. The state knowledge test also needs a private room.', 'Think of a room at home, at a library, or with family. Test the internet there.'],
+      ['ride', 'A way to get to lab and clinical', 'Labs and clinical are in person. Some days may start early.', 'Plan your route, and plan a backup ride too. Ask program staff about travel support.'],
+      ['care', 'A plan for family care', 'Who helps if your child or parent gets sick on a class day?', 'Ask one person to be your backup. Ask program staff what support is available.'],
+      ['work', 'A plan with your job', 'Does your boss know your class and clinical dates?', 'Talk with your boss now. Show them the class schedule.']
+    ],
+    us: [
+      ['comp', 'A computer for study', 'Ask if your classes are online or in person.', 'Ask your program or library about borrowing a computer.'],
+      ['room', 'A quiet place to study', 'A place with good internet is best.', 'Think of a room at home, at a library, or with family.'],
+      ['ride', 'A way to get to class and clinical', 'Some days may start early.', 'Plan your route, and plan a backup ride too.'],
+      ['care', 'A plan for family care', 'Who helps if your child or parent gets sick on a class day?', 'Ask one person to be your backup.'],
+      ['work', 'A plan with your job', 'Does your boss know your class and clinical dates?', 'Talk with your boss now. Show them the class schedule.']
+    ]
+  }
+};
+/* The honest job check: 2 = I'm ready, 1 = I think so, 0 = I'm worried */
+const FIT = [
+  ['toilet', 'Help people use the toilet, and clean them after', 'Almost everyone feels nervous at first. Gloves, practice, and respect make it normal.'],
+  ['body', 'Stand most of the day, and help move people', 'You will learn safe ways to move people. Asking for help with a lift is always right. Tell staff about any injury or limit now.'],
+  ['hours', 'Work some nights, weekends, or holidays', 'Ask employers about their shifts before you take a job. Some places have more choices than others.'],
+  ['death', 'Care for people who are dying', 'You won\'t do this alone. Talk with your team, and take care of yourself too.'],
+  ['angry', 'Stay kind when someone is confused, angry, or hits', 'It is often the illness, not the person. You will learn ways to stay calm and safe.'],
+  ['germs', 'Be near sickness, blood, and body fluids', 'Clean hands, gloves, and gowns protect you. You will practice until it is a habit.'],
+  ['learn', 'Be watched and corrected while I learn', 'Being corrected is how everyone learns this job. It means your patient is safe.'],
+  ['everyone', 'Give personal care to all kinds of people', 'You will care for people of every gender, faith, and background, with the same respect.']
+];
+
+/* ============================================================
+   3. QUESTIONS
+   Shape: { q, o: [right answer, wrong, wrong], f: [why right, why wrong, why wrong], t: topic for the report }
+   The game mixes up the order. 'only' limits a question to one place.
+   ============================================================ */
+const NOTE = {
+  title: 'Care note: Mrs. Lin, Room 12',
+  lines: ['Uses a walker. One person helps her stand.', 'Thickened drinks only.', 'Wears glasses. Hears well.', 'Likes her bath before breakfast.', 'May fall. Keep the call light close to her.']
+};
+const Q_STUDY = [
+  { note: 1, t: 'Reading a care note', q: 'Mrs. Lin is thirsty. She asks for water. What do you do?',
+    o: ['Bring her a thickened drink', 'Bring her a glass of cold water', 'Tell her to wait until lunch'],
+    f: ['Yes! The note says thickened drinks only. Thin drinks could go into her lungs.', 'Look at the note again. She can only have thickened drinks. Plain water could go into her lungs.', 'She is thirsty now, and you can help. Look at the note for what she can drink.'] },
+  { note: 1, t: 'Reading a care note', q: 'Mrs. Lin wants to stand up. What does the note tell you?',
+    o: ['One person helps her, and she uses a walker', 'She can stand by herself if she has her glasses', 'Two people must lift her'],
+    f: ['Yes! You found it in the note.', 'She may fall. Look at the first line of the note.', 'Close, but look at the first line again. How many people?'] },
+  { t: '24-hour time', q: 'Health care often uses 24-hour time. It is 3:30 in the afternoon. What do you write?',
+    o: ['1530', '0330', '1330'],
+    f: ['Yes! After noon, add 12 to the hour: 3 + 12 = 15.', 'That is 3:30 in the morning. After noon, add 12 to the hour.', 'That is 1:30 in the afternoon. Add 12 to the 3.'] },
+  { t: '24-hour time', q: 'The nurse says, "Check on her again at 2015." What time is that?',
+    o: ['8:15 at night', '10:15 at night', '8:15 in the morning'],
+    f: ['Yes! 20 minus 12 is 8, so it is 8:15 at night.', 'Take away 12 from the 20. What do you get?', 'That would be 0815. Numbers over 12 are in the afternoon or at night.'] },
+  { t: 'Measuring drinks (mL)', q: 'A resident drinks 8 ounces of juice. One ounce is 30 mL. How many mL do you write?',
+    o: ['240 mL', '38 mL', '800 mL'],
+    f: ['Yes! 8 times 30 is 240.', 'That adds the numbers. Try 8 times 30.', 'That is too much. Try 8 times 30.'] },
+  { t: 'Measuring drinks (mL)', q: 'A full cup is 240 mL. The resident drinks half. How many mL do you write?',
+    o: ['120 mL', '240 mL', '60 mL'],
+    f: ['Yes! Half of 240 is 120.', 'That is the full cup. They drank half.', 'That is one quarter of the cup. They drank half.'] },
+  { t: 'Planning your time', q: 'Clinical starts at 6:45 in the morning. The drive takes 35 minutes. You want to be there 10 minutes early. When do you leave?',
+    o: ['6:00', '6:10', '6:20'],
+    f: ['Yes! 35 plus 10 is 45 minutes before 6:45.', 'That gets you there right at 6:45, with no extra time.', 'That makes you 10 minutes late. Count back 45 minutes.'] },
+  { t: 'Catching up after missing class', q: 'You were sick and missed an online class. What is the best first step?',
+    o: ['Email the instructor today and ask what to make up', 'Wait for the next class and ask a friend', 'Skip this topic and study extra hard for the next one'],
+    f: ['Yes! Reach out fast. {lateRule}', 'Waiting costs you time. {lateRule}', 'Each class builds on the last one, and every hour counts. Make it up.'] }
+];
+const Q_BASICS = [
+  { t: 'Vital signs', q: 'What are the main vital signs?',
+    o: ['Temperature, pulse, breathing, and blood pressure', 'Height, weight, age, hair color, and medical history', 'Food, water, sleep, and exercise'],
+    f: ['Yes! They show how the body is doing right now.', 'Height and weight matter too, but they are not vital signs.', 'These are important for health, but they are not vital signs.'] },
+  { t: 'Normal pulse', q: 'What is a normal resting pulse for most adults?',
+    o: ['60 to 100 beats a minute', '20 to 40 beats a minute', '120 to 160 beats a minute'],
+    f: ['Yes! Tell the nurse if it is outside this range.', 'That is too slow for most adults. The nurse needs to know right away.', 'That is too fast for an adult at rest. The nurse needs to know right away.'] },
+  { t: 'Normal breathing', q: 'You count an adult\'s breaths for one full minute. Which number is in the normal range?',
+    o: ['16', '6', '36'],
+    f: ['Yes! Most adults take 12 to 20 breaths a minute at rest.', 'That is too slow. Get the nurse right away. Normal is about 12 to 20.', 'That is too fast. Get the nurse right away. Normal is about 12 to 20.'] },
+  { t: 'Blood pressure numbers', q: 'A blood pressure is 118 over 76. What is the top number called?',
+    o: ['Systolic', 'Diastolic', 'Radial'],
+    f: ['Yes! Systolic is on top: the heart is pushing blood out.', 'Diastolic is the bottom number. A tip: D is for "down."', 'Radial is the pulse at the wrist.'] },
+  { t: 'Medical words', q: 'The care plan says "ambulate with help." What does ambulate mean?',
+    o: ['Walk', 'Eat', 'Ride in an ambulance'],
+    f: ['Yes! Ambulate means walk.', 'Not this one. Ambulate is about moving.', 'It sounds like that! But ambulate means walk.'] },
+  { t: 'Medical words', q: 'A sign on the door says "NPO." What does it mean?',
+    o: ['Nothing to eat or drink', 'No people over here', 'New patient only'],
+    f: ['Yes! The person may be waiting for a test or surgery. Don\'t bring food or water.', 'Good guess, but it is about food and drinks.', 'Not this one. It is about food and drinks.'] },
+  { t: 'Privacy (HIPAA)', q: 'You see your neighbor at your clinical site. At home, your sister asks, "Who did you see today?"',
+    o: ['"I can\'t talk about patients, not even at home."', '"Our neighbor was there! Don\'t tell anyone."', '"Someone we both know, but I won\'t tell you the name."'],
+    f: ['Yes! Privacy rules go home with you.', 'This breaks the privacy law, even if your sister keeps the secret.', 'Even this says too much. Your sister may guess.'] },
+  { t: 'How germs spread', q: 'What is the best way to stop germs from spreading?',
+    o: ['Clean your hands, again and again', 'Wear the same pair of gloves all day', 'Open all the windows'],
+    f: ['Yes! Before and after you care for each person, every time.', 'Used gloves carry germs from person to person. Change them, and clean your hands.', 'Fresh air is nice, but hands spread the most germs.'] }
+];
+/* Practice questions in the style of a state test (original, not from any real test) */
+const Q_EXAM = [
+  { t: 'Safe walking', q: 'You will help a resident walk. What do you check before they stand?',
+    o: ['They have non-skid shoes on', 'The TV is off and the room is quiet', 'Their lunch is ready'],
+    f: ['Yes! Safe shoes help stop falls.', 'That can wait. Think about what stops a fall.', 'That can wait. Think about what stops a fall.'] },
+  { t: 'Leaving the room safely', q: 'You finish helping a resident in bed. What do you do before you leave?',
+    o: ['Put the call light close to them and lower the bed', 'Raise the bed so it is easier for the next person to clean', 'Close the door and turn off the call light'],
+    f: ['Yes! They can call for help, and a low bed is safer.', 'A high bed is dangerous. They could fall.', 'They need the call light to reach you.'] },
+  { t: 'Using the care plan', q: 'It is your first day with a resident. How do you find out what help they need?',
+    o: ['Read the care plan', 'Ask their visitor to show you', 'Help them the same way you help others'],
+    f: ['Yes! The care plan tells the whole team what this person needs.', 'Family can share a lot, but the care plan is your guide.', 'Every person is different. Check the care plan.'] },
+  { t: 'Dressing a weak arm', q: 'A resident has a weak left arm. You help with a shirt. Which arm goes in first?',
+    o: ['The weak left arm', 'The strong right arm', 'Both arms together'],
+    f: ['Yes! Weak side first when dressing. It bends and pulls less.', 'Try the other one. The weak arm is harder to move, so it goes first.', 'That could hurt the weak arm. One arm goes first.'] },
+  { t: 'Safe eating', q: 'You help a resident eat. How should they be sitting?',
+    o: ['Sitting up straight', 'Lying on their back', 'Leaning back a little'],
+    f: ['Yes! Sitting up helps food go down safely.', 'They could choke. Help them sit up first.', 'Still not safe. Help them sit up straight.'] },
+  { t: 'Memory loss (dementia)', q: 'A resident with memory loss is scared. She is 88. She says, "I have to go home to my babies!"',
+    o: ['Stay calm and say, "Tell me about your babies."', 'Say, "Your babies are all grown up now."', 'Ask her to sit down, and tell her not to worry so much'],
+    f: ['Yes! You join her feelings, and she feels safe.', 'This may scare her more. Her feelings are real to her.', 'This doesn\'t help her feel safe. Ask a calm, kind question about her babies.'] },
+  { t: 'When someone starts to fall', q: 'You are walking with a resident. Their legs give out, and they start to fall. What do you do?',
+    o: ['Ease them down to the floor and call for help', 'Hold them up as hard as you can until help comes', 'Step back so you don\'t get hurt'],
+    f: ['Yes! Slow the fall, protect their head, and call the nurse. Don\'t move them after.', 'You could both get hurt. Guide them down slowly.', 'Stay close. You can slow the fall and protect their head.'] }
+];
+const Q_ROLE = [
+  { t: 'Writing only facts', q: 'You write a note about lunch. Which one is best?',
+    o: ['"Ate half of lunch. Drank 120 mL of milk."', '"Was difficult at lunch today."', '"Didn\'t eat much. I think he hates fish."'],
+    f: ['Yes! You wrote only what you saw and measured.', 'That is an opinion. Write what you saw.', '"Not much" isn\'t clear, and "I think" is a guess. Write what you saw.'] },
+  { t: 'Speaking up about harm', q: 'You are a student. A resident whispers, "The man at night hurts my arm." What do you do?',
+    o: ['Tell your clinical instructor right away', 'Promise to keep it secret', 'Watch her this week to see if she says it again'],
+    f: ['Yes! Report it now, even if you are not sure. {reportLaw}', 'You can\'t keep this secret. She needs help to be safe.', 'Don\'t wait. She could be hurt again tonight. Report it now.'] },
+  { t: 'Phones and photos', q: 'It is a resident\'s 100th birthday! She asks you to take a photo with your phone.',
+    o: ['Say you can\'t use your phone, and tell the staff her wish', 'Take one photo to show her, and then delete it', 'Take the photo, but ask her family before you post it anywhere'],
+    f: ['Yes! You keep the rule and still help her. Staff may have a safe way to do it.', 'Any photo on your own phone breaks the privacy rules, even if you delete it.', 'Students can\'t take photos of residents on their own phones at all, even if the family says yes.'] },
+  { t: 'Knowing your limits', q: 'Your mentor is busy. She asks you to do a skill alone. You haven\'t practiced it in lab yet.',
+    o: ['"I haven\'t been checked on this skill yet. Can you help me?"', '"Sure!" Then watch a video about it and go slowly and carefully', 'Say nothing and do something else'],
+    f: ['Yes! This is brave, and it is safe. First show a skill to your instructor. Then do it with patients.', 'Someone could get hurt. First show the skill to your instructor.', 'Now nobody helps the resident. Speak up!'] },
+  { t: 'Being late', q: 'Your bus is late. You will be 10 minutes late for clinical.',
+    o: ['Contact your instructor now', 'Explain when you get there', 'Go home and try again tomorrow'],
+    f: ['Yes! Tell them early. You may need to make up the time.', 'Better to tell them now, so the team can plan.', 'Missing the whole day is worse. Contact your instructor and keep going.'] },
+  { only: 'wa', t: 'Rest before clinical', q: 'Your job offers you a late shift. It ends at 1 in the morning. Clinical starts at 7.',
+    o: ['Say no. You need 8 hours of rest first', 'Say yes, and drink extra coffee', 'Say yes, but go to bed early the night before'],
+    f: ['Yes! {restRule} Tired people make mistakes.', 'That is only 6 hours. {restRule}', 'Extra sleep the night before doesn\'t change the rule. {restRule}'] }
+];
+
+/* Part 4 sorting cards. b = best group; half = a group that is partly right */
+const ROLE_BUCKETS = [
+  { id: 'do', label: 'I do it', gloss: 'I was trained for this' },
+  { id: 'nurse', label: 'Tell the nurse now', gloss: 'Something has changed' },
+  { id: 'no', label: 'Not my job', gloss: 'Only a nurse or doctor' }
+];
+const ROLE_CARDS = {
+  do: [
+    ['Help Mr. Ortiz brush his teeth.', 'Yes! Daily care is the heart of this job.'],
+    ['Help Mrs. Bello walk with her transfer belt, like the care plan says.', 'Yes! It is in the care plan, and you know how to do it safely.'],
+    ['Change wet bed sheets.', 'Yes! Dry sheets protect skin and help people feel good.'],
+    ['Measure and write down how much a resident drank.', 'Yes! The team needs these numbers.'],
+    ['Let Mr. Harris choose between two shirts.', 'Yes! Choices show respect. This is his day and his body.']
+  ],
+  nurse: [
+    ['Mrs. Lin says her chest hurts.', 'Yes! This could be an emergency. Get the nurse now, and stay with her.'],
+    ['Mr. Ortiz is suddenly confused today.', 'Yes! A sudden change can be a sign of illness.'],
+    ['You see a new red spot on a resident\'s heel.', 'Yes! It may be the start of a pressure sore. Early help matters.'],
+    ['You find Mrs. Bello on the floor.', 'Yes! Call the nurse and stay with her. Don\'t move her first.'],
+    ['A blood pressure is much higher than this morning.', 'Yes! You measured it well. Now the nurse needs to know.']
+  ],
+  no: [
+    ['Give a resident her pain pills.', 'Yes! Giving medicine takes other training. Tell the nurse she has pain.'],
+    ['Give a flu shot.', 'Yes! A nurse does this.'],
+    ['Tell the family what the test results mean.', 'Yes! Kindly say the nurse can explain it, and get the nurse.'],
+    ['Turn up a resident\'s oxygen.', 'Yes! Oxygen works like a medicine. If someone can\'t breathe well, get the nurse right away.'],
+    ['Change a sterile bandage on a deep wound.', 'Yes! Sterile care is a nurse\'s job.']
+  ]
+};
+const ROLE_MISS = {
+  do:    { nurse: 'You don\'t need to wait for the nurse here. This is daily care you were trained to do.', no: 'This one is yours! It is daily care you were trained to do.' },
+  nurse: { do: 'You can stay and comfort them. But first, the nurse must know about this change.', no: 'You don\'t fix it alone, but you can\'t ignore it. The nurse must know now.' },
+  no:    { do: 'Stop here! This is outside your role, even if someone asks you to do it.', nurse: 'Good thinking. The nurse handles this. The key point: you never do it yourself.' }
+};
+
+/* Part 3 ordering puzzles (steps follow the Washington skills checklist, shortened) */
+const WASH = ['Turn on the water and wet your hands and wrists', 'Put on soap', 'Rub all over for at least 20 seconds, nails too', 'Rinse, with your fingertips pointing down', 'Dry with a clean paper towel', 'Use a clean, dry towel to turn off the water'];
+const PPE = ['Put on the gown and tie it', 'Put on gloves, over the gown cuffs', 'Care for the resident', 'Take off the gloves', 'Take off the gown, turning it inside out', 'Wash your hands'];
+
+/* Part 5: the road to certification, and true or not true */
+const PATH = {
+  wa: ['Go to orientation and start class', 'During the program, apply to the state for your credential number', 'Finish all your class, lab, and clinical hours', 'Pass the skills test with your program', 'Pass the online knowledge test'],
+  us: ['Finish your class and lab hours', 'Finish your supervised practice with patients', 'Sign up for the state test', 'Pass the skills test and the knowledge test', 'Your name goes on the state registry']
+};
+const FACT_BUCKETS = [{ id: 'yes', label: 'True', gloss: 'This is right' }, { id: 'not', label: 'Not true', gloss: 'This is a myth' }];
+const FACTS = {
+  wa: [
+    ['yes', 'The skills test has 5 skills, and the test picks them for you.', 'You learn 22 skills. Handwashing is always on the test.'],
+    ['yes', 'If you make a mistake on a skill, you can fix it before you start the next skill.', 'Tell the evaluator what you want to fix. A few glove steps can\'t be fixed.'],
+    ['yes', 'You can ask for a version of the knowledge test that is read out loud.', 'You hear each question and answer. Ask for it when you sign up.'],
+    ['yes', 'You need 75% or higher to pass the program.', 'This is true for the unit tests too. Ask for help early if a grade is low.'],
+    ['not', 'You can take the knowledge test on your phone.', 'You need a computer with a webcam, in a private room.'],
+    ['not', 'If you fail a test once, you are out.', 'The state allows 4 tries for each test. This program pays for the first 2.'],
+    ['not', 'You are an NA-C as soon as class ends.', 'You must pass the skills test and the knowledge test first.'],
+    ['not', 'You get an email about your state application. It says something is missing, or even "denied." That means it\'s over.', 'Don\'t panic! Your application is waiting for your classes and tests. Show the email to program staff.']
+  ],
+  us: [
+    ['yes', 'The skills test picks the skills for you.', 'They are picked at random. So practice every skill.'],
+    ['yes', 'You can choose a written or an oral knowledge test.', 'Every state must give you this choice.'],
+    ['yes', 'You must pass two parts: skills and knowledge.', 'You need both.'],
+    ['not', 'If you fail the test once, you are out.', 'Every state must give you at least 3 tries.'],
+    ['not', 'You are a CNA as soon as class ends.', 'You must pass the state test first.'],
+    ['not', 'The rules are the same in every state.', 'All states meet the national minimum, but many ask for more. Check before you move.']
+  ]
+};
+
+/* Part 6: one shift, hour by hour */
+const SHIFT = [
+  { time: '0645', t: 'Starting a shift', q: 'You are early. The night team is ready to share what happened overnight.',
+    o: ['Listen and take notes about your residents', 'Start helping residents right away', 'Finish your coffee first. You can ask later'],
+    f: ['Yes! Now you know who slept badly, who may fall, and who needs you first.', 'Good energy! But first listen. Something may have changed overnight.', 'You may miss something important. Listen first.'] },
+  { time: '0715', t: 'Who needs you first', q: 'Two call lights turn on. Mr. Ortiz wants a different TV channel. Mrs. Lin needs the bathroom, and she may fall.',
+    o: ['Help Mrs. Lin, and tell Mr. Ortiz you will be back soon', 'Help Mr. Ortiz first. It is quick, and his light was first', 'Go to the closest room, and then go to the next one'],
+    f: ['Yes! Safety first. And you told Mr. Ortiz, so he isn\'t left waiting and wondering.', 'Mrs. Lin may try to go alone and fall. Safety goes first.', 'Think about who could get hurt. Safety goes first.'] },
+  { time: '0830', t: 'Care with dignity', q: 'Mrs. Bello had a bowel accident in bed. She is crying. "I\'m so sorry," she says.',
+    o: ['Say, "It\'s okay, I\'m here." Close the curtain and clean her', 'Say, "Don\'t worry!" Then go and find someone else to clean her', 'Clean her quickly and say nothing, so she isn\'t embarrassed'],
+    f: ['Yes! You gave her care, privacy, and kindness. This is a normal part of the job.', 'Kind words! But this is your job, and she is waiting.', 'She may feel even worse if you are quiet. A few kind words help a lot.'] },
+  { time: '1000', t: 'When someone says no', q: 'Mr. Harris says, "No bath today!"',
+    o: ['Say okay, offer to come back later, and tell the nurse', 'Explain that the schedule says bath day, and start', 'Write "bath done" so the chart is complete, and move on'],
+    f: ['Yes! He has the right to say no. He may say yes after lunch.', 'You can\'t force care. It is his body and his choice.', 'Never write down care you didn\'t give. Be honest, and tell the nurse.'] },
+  { time: '1130', t: 'Safe lifting', q: 'The care plan says two people must move Mr. Ortiz. Your partner is busy. He wants to get up for lunch now.',
+    o: ['Tell him you need a partner to keep him safe, and get help', 'Move him alone, but go slowly and use good body mechanics', 'Ask his visitor to help you lift'],
+    f: ['Yes! Waiting a few minutes is better than a fall or a hurt back.', 'You could both get hurt. Two people means two people.', 'Visitors aren\'t trained for this. Get a coworker.'] },
+  { time: '1300', t: 'Upset families', q: 'A daughter is angry. "Nobody takes care of my dad here!"',
+    o: ['Listen, say you understand she is worried, and get the nurse', 'Explain how busy everyone is today, and say you are sorry', 'Give her some space, and come back when she is calm'],
+    f: ['Yes! She feels heard, and the nurse can answer her questions.', 'It may be true, but it won\'t help her. Listen first.', 'She may feel even more alone. Listen first, then get the nurse. If you ever feel unsafe, leave and get help.'] },
+  { time: '1415', t: 'Loss and grief', q: 'A resident you have helped for months dies. His family is in the room. You feel very sad.',
+    o: ['Give quiet, respectful care with your team. Later, talk to someone', 'Hide your feelings so the family only sees you being strong', 'Stay away from the room so the family can be alone'],
+    f: ['Yes! You help the family, and you take care of yourself too. Feeling sad shows that you cared.', 'Being steady helps, but don\'t carry it alone. Talk to someone after.', 'Some families want quiet time, but they also need gentle care. Your team will help you.'] },
+  { time: '1450', t: 'Being honest about mistakes', q: 'Your shift is almost over. You forgot to write down a blood pressure, and you don\'t remember the numbers.',
+    o: ['Tell the nurse, and measure it again', 'Write the numbers from this morning', 'Leave it blank. The next shift will measure it anyway'],
+    f: ['Yes! Everyone makes mistakes. Being honest keeps people safe.', 'Wrong numbers can lead to the wrong medicine. Never guess.', 'The nurse may need that number now. Tell the truth, and measure it again.'] }
+];
+
+/* Part 1: what goes in the folder */
+const FOLDER = {
+  wa: [
+    [1, 'My vaccine records', 'Yes! Clinical sites need proof before you can meet patients.'],
+    [1, 'A TB test result', 'Yes! Start early, because it can take time.'],
+    [1, 'A CPR card', 'Yes! It must be from the American Heart Association.'],
+    [1, 'A background check form', 'Yes! Everyone does this before the program starts.'],
+    [0, 'My own stethoscope', 'Good news: this program gives you one.'],
+    [0, 'A nursing degree', 'Not needed! This is where many people start.'],
+    [0, 'A letter from a past patient', 'Nobody needs this. You are here to learn.']
+  ],
+  us: [
+    [1, 'My vaccine records', 'Yes! Most care settings need proof before you can meet patients.'],
+    [1, 'A TB test result', 'Yes! Start early, because it can take time.'],
+    [1, 'My program forms', 'Yes! Sign them and turn them in before day one.'],
+    [1, 'A background check form', 'Yes! Most programs and employers ask for this.'],
+    [0, 'A medicine cabinet key', 'Nursing assistants don\'t keep medicine keys.'],
+    [0, 'A nursing degree', 'Not needed! This is where many people start.'],
+    [0, 'A letter from a past patient', 'Nobody needs this. You are here to learn.']
+  ]
+};
+
+/* ============================================================
+   4. THE JOURNEY: six parts. Each part is Story -> Challenge -> Prize.
+   say: [who, words]. Who: theo = navigator, rivera = nurse instructor, nia = mentor
+   ============================================================ */
+const PEOPLE = {
+  theo:   { name: 'Theo, your navigator', face: { skin: 1, style: 0, hair: 1 }, shirt: '#3f6f8f' },
+  rivera: { name: 'Ms. Rivera, RN, your instructor', face: { skin: 2, style: 2, hair: 0, up: 1 }, shirt: '#31506e' },
+  nia:    { name: 'Nia, {job}, your mentor', face: { skin: 4, style: 3, hair: 0 }, shirt: '#3d7a6a' }
+};
+const STOPS = [
+  { id: 'p1', place: 'Getting ready', when: 'Before day one', gear: 'id', prize: 'your student ID badge',
+    say: [['theo', "Hi! I'm Theo. I help people get ready for the {job} program. You finished your first health care course. That's a big step!"],
+          ['theo', "Now let's pack your folder. Some of these things take weeks, so people who start early have an easier time."]],
+    real: 'One missing paper can hold up your start, even if you are a great student. Ask for your vaccine records this week.',
+    phases: [{ type: 'gather' }, { type: 'self', area: 'paper', title: 'Now, the real you. How is your own folder?', intro: 'Be honest. Nobody else sees this. It only helps you make your plan.' }] },
+  { id: 'p2', place: 'Online class', when: 'Learning the basics', gear: 'book', prize: 'a notebook and pen',
+    say: [['rivera', "Welcome to class! I'm Ms. Rivera. I was a nursing assistant before I became a nurse."],
+          ['rivera', 'This program moves fast. First, let\'s see if you have enough hours in your week. Then we\'ll try some class questions.']],
+    real: 'Sit up, keep your camera on, and take notes by hand. If you feel lost, ask that same day. Your instructor wants you to pass.',
+    phases: [{ type: 'week' }, { type: 'self', area: 'time', title: 'What do you have ready?', intro: 'Pick one answer for each.' },
+             { type: 'quiz', scene: 'class', title: 'Class is starting!', intro: 'Each right answer turns on a classmate\'s camera.', draw: [['study', 'Q_STUDY', 4], ['basics', 'Q_BASICS', 4]] }] },
+  { id: 'p3', place: 'Skills lab', when: 'Hands-on practice', gear: 'scrubs', prize: 'your burgundy scrubs',
+    say: [['rivera', 'Today you use your hands! In lab, we practice each skill again and again until it feels natural.'],
+          ['rivera', "First: clean hands. It's the most important skill you will learn. Look at all those germs!"]],
+    real: 'You will do these skills while someone watches and corrects you. That feels strange at first. It is also the fastest way to learn.',
+    phases: [{ type: 'order', area: 'safe', scene: 'wash', steps: 'WASH', topic: 'Handwashing steps', title: 'Wash the germs away. What comes next?' },
+             { type: 'order', area: 'safe', scene: 'ppe', steps: 'PPE', topic: 'Gown and gloves', title: 'Some residents need extra protection. What is the right order for a gown and gloves?' },
+             { type: 'room', area: 'safe' }] },
+  { id: 'p4', place: 'Clinical', when: 'Your first days with residents', gear: 'steth', prize: 'a stethoscope',
+    say: [['nia', "Hey, I'm Nia! I've been {aJob} for nine years. People live here, so we call them residents. This is their home."],
+          ['nia', "The big secret of this job? Know what's yours to do, and know when to get the nurse."]],
+    real: 'You see each resident more than anyone else on the team. When you notice a small change and speak up, you can save a life.',
+    phases: [{ type: 'sort', area: 'role', scene: 'hall', title: 'Who should do this? Sort each card.', cards: 'role' },
+             { type: 'quiz', scene: 'tick', title: 'What would you do?', intro: 'These happen to real students.', draw: [['role', 'Q_ROLE', 4]] }] },
+  { id: 'p5', place: 'Test day', when: 'Getting certified', gear: 'watch', prize: 'a watch with a second hand',
+    say: [['rivera', "You finished your hours. I'm proud of you! Now let's walk the last part: the tests."],
+          ['rivera', "Test day feels scary when you don't know what will happen. So let's find out now."]],
+    real: 'Practice skills out loud with a friend. Say each step as you do it. Sleep well, and bring your photo ID.',
+    phases: [{ type: 'order', area: 'path', scene: 'road', steps: 'PATH', topic: 'Steps to certification', title: 'Build the road to {job}. What comes next?' },
+             { type: 'sort', area: 'path', scene: 'tick', title: 'True, or not true?', cards: 'facts' },
+             { type: 'quiz', scene: 'tick', title: 'Try a few practice questions', intro: 'These are like the knowledge test, but they are not from a real test.', draw: [['basics', 'Q_EXAM', 5]] }] },
+  { id: 'p6', place: 'Your first shift', when: 'Working as {aJob}', gear: 'badge', prize: 'your {job} badge',
+    say: [['nia', 'Look at you! Today you are {aJob}, and I get to work with you.'],
+          ['nia', "Some parts of today will be beautiful. Some will be hard. Let's go."]],
+    real: 'People remember how you made them feel. On a hard day, one kind moment may be the best part of someone\'s week, and that is the job.',
+    phases: [{ type: 'quiz', scene: 'day', title: 'One shift, hour by hour', intro: 'What do you do?', draw: [['judge', 'SHIFT', 99]] },
+             { type: 'self', area: 'fit', title: 'The honest question: is this job for you?', intro: 'In this job, I will...' }] }
+];
+
+/* ============================================================
+   5. ART: all original drawings, made in code
+   ============================================================ */
+const SKIN = ['#f3d3b8', '#dfae86', '#bf8558', '#8d5a38', '#5e3a25'];
+const HAIR = ['#241c1a', '#5a3a22', '#b07a3c', '#93908d', '#a33b2a'];
+const STYLES = ['Short', 'Curly', 'Long', 'Puffs', 'Scarf', 'None'];
+const svg = (vb, inner, label) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} focusable="false">${inner}</svg>`;
+
+/* Head only, centered on 100,70. up = long hair tied back (the dress code for lab and clinical) */
+function headArt(o) {
+  const s = SKIN[o.skin], h = HAIR[o.hair], st = STYLES[o.style];
+  let back = '', front = '';
+  if (st === 'Short') front = `<path d="M64 66C60 34 82 24 102 25C126 26 140 42 136 67C131 54 124 47 112 46C96 50 76 48 64 66Z" fill="${h}"/>`;
+  if (st === 'Curly') front = [[68, 54, 13], [76, 40, 14], [92, 32, 15], [110, 32, 15], [125, 41, 14], [133, 55, 12], [101, 40, 14]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${h}"/>`).join('');
+  if (st === 'Long') {
+    back = o.up ? `<circle cx="100" cy="22" r="15" fill="${h}"/>` : `<path d="M60 70C54 30 80 20 100 20C120 20 146 30 140 70L146 140C134 150 126 148 122 140L120 80H80L78 140C74 148 66 150 54 140Z" fill="${h}"/>`;
+    front = `<path d="M63 72C58 36 80 25 100 25C120 25 142 36 137 72C133 54 122 42 100 41C78 42 67 54 63 72Z" fill="${h}"/>`;
+  }
+  if (st === 'Puffs') { back = `<circle cx="66" cy="34" r="19" fill="${h}"/><circle cx="134" cy="34" r="19" fill="${h}"/>`; front = `<path d="M64 64C60 36 82 27 100 27C118 27 140 36 136 64C130 48 118 42 100 42C82 42 70 48 64 64Z" fill="${h}"/>`; }
+  let scarf = '';
+  if (st === 'Scarf') { back = `<path d="M56 78C50 30 78 16 100 16C122 16 150 30 144 78C146 108 140 132 132 146H68C60 132 54 108 56 78Z" fill="#3c6e71"/>`; scarf = '<path d="M62 74C58 36 80 22 100 22C120 22 142 36 138 74C138 98 124 116 100 118C76 116 62 98 62 74ZM70 72C70 94 84 108 100 108C116 108 130 94 130 72C130 50 118 40 100 40C82 40 70 50 70 72Z" fill="#4f8a8b" fill-rule="evenodd"/>'; }
+  return { back, front:
+    (st === 'Scarf' ? '' : `<circle cx="64" cy="74" r="7" fill="${s}"/><circle cx="136" cy="74" r="7" fill="${s}"/>`) +
+    `<path d="M64 66C64 38 80 28 100 28C120 28 136 38 136 66C136 94 120 112 100 112C80 112 64 94 64 66Z" fill="${s}"/>` + front + scarf +
+    `<circle cx="86" cy="72" r="3.6" fill="#231a17"/><circle cx="114" cy="72" r="3.6" fill="#231a17"/><path d="M79 62q7-5 13-1M108 61q6-4 13 1" stroke="#231a17" stroke-width="2.2" fill="none" stroke-linecap="round"/>` +
+    `<path d="M87 91Q100 103 113 91" stroke="#231a17" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M100 76q4 6-1 8" stroke="#231a17" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>` };
+}
+function faceSvg(o, shirt) {
+  const h = headArt(o);
+  return svg('40 8 120 120', h.back + `<path d="M48 140C50 122 72 114 100 114C128 114 150 122 152 140Z" fill="${shirt || '#8a6d5b'}"/><rect x="90" y="100" width="20" height="18" fill="${SKIN[o.skin]}"/>` + h.front);
+}
+/* The player. g = gear earned; p = { gown, gloves } for the gown puzzle */
+function avatarSvg(o, g, p) {
+  g = g || {}; p = p || {};
+  const s = SKIN[o.skin], scrub = g.scrubs, top = scrub ? '#7c2340' : '#3f7fc4', dark = scrub ? '#5a142c' : '#2c62a0', trim = '#b4607c';
+  const h = headArt(Object.assign({}, o, { up: scrub && !g.hairDown }));
+  const sleeve = p.gown ? '#f2cf57' : top, hand = p.gloves ? '#4d8fd1' : s;
+  const arm = (x1, x2) => `<path d="M${x1} 178L${x2} 226" stroke="${s}" stroke-width="17" stroke-linecap="round"/><path d="M${x1} 178L${p.gown || !scrub ? x2 : (x1 * .52 + x2 * .48)} ${p.gown || !scrub ? 222 : 202}" stroke="${sleeve}" stroke-width="23" stroke-linecap="round"/><circle cx="${x2}" cy="234" r="10.5" fill="${hand}"/>`;
+  let x = `<g transform="translate(0,32)">${h.back}</g><path d="M56 262C54 210 56 178 70 168C80 161 92 160 100 160C108 160 120 161 130 168C144 178 146 210 144 262Z" fill="${top}"/>`;
+  if (!scrub) x += `<path d="M68 170C70 150 84 146 100 146C116 146 130 150 132 170C122 182 112 186 100 186C88 186 78 182 68 170Z" fill="${dark}"/>`;
+  x += scrub ? `<path d="M88 130H112V159L118 161L100 198L82 161L88 159Z" fill="${s}"/>` : `<path d="M88 130H112V164Q100 176 88 164Z" fill="${s}"/>`;
+  x += scrub ? `<path d="M75 164L83 160L100 194L117 160L125 164L100 210Z" fill="${trim}"/><path d="M75 164L100 210L125 164M100 194L103.500 203.500" stroke="${dark}" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="112" y="212" width="22" height="20" rx="2" fill="none" stroke="${trim}" stroke-width="2.500"/>`
+    : `<path d="M90 184V206M110 184V206" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M76 252L82 228H118L124 252Z" fill="${dark}"/>`;
+  if (p.gown) x += '<path d="M54 262C52 208 54 176 70 167C84 161 116 161 130 167C146 176 148 208 146 262Z" fill="#f2cf57"/><path d="M82 163Q100 176 118 163" stroke="#caa52e" stroke-width="4" fill="none"/><path d="M55 226H145" stroke="#caa52e" stroke-width="4"/>';
+  x += arm(62, 42) + arm(138, 158);
+  if (g.steth && !p.gown) x += '<path d="M80 158C76 190 84 206 100 206C116 206 124 190 120 158M100 206V224" stroke="#26323a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="100" cy="230" r="8" fill="#c8d2d8" stroke="#26323a" stroke-width="3"/>';
+  if (g.watch && !p.gown) x += '<path d="M36 217L54 223" stroke="#26323a" stroke-width="8"/><circle cx="45" cy="220" r="7.5" fill="#fff" stroke="#26323a" stroke-width="2.5"/><path d="M45 215.500V220L48.500 221.500" stroke="#a33b2a" stroke-width="1.6" fill="none"/>';
+  if (g.book) x += '<g transform="rotate(8 162 232)"><rect x="148" y="214" width="28" height="36" rx="3" fill="#e9b44c"/><path d="M154 214V250" stroke="#b98522" stroke-width="3"/><path d="M180 212L176 244" stroke="#2f5d8a" stroke-width="4" stroke-linecap="round"/></g>' + `<circle cx="156" cy="237" r="8" fill="${hand}"/>`;
+  if (g.badge && !p.gown) x += '<g transform="translate(0,16)"><rect x="64" y="180" width="25" height="32" rx="4" fill="#fff" stroke="#b98522" stroke-width="3"/><path d="M76.500 184l2.800 5.600 6.200.9-4.500 4.400 1 6.100-5.500-2.900-5.500 2.900 1-6.100-4.500-4.400 6.200-.9z" fill="#d99a1c"/><path d="M69 206H84" stroke="#7c2340" stroke-width="3.500"/></g>';
+  else if (g.id && !p.gown) x += '<g transform="translate(0,16)"><rect x="65" y="181" width="22" height="29" rx="3" fill="#fff" stroke="#8a97a0" stroke-width="2"/><rect x="65" y="181" width="22" height="7" fill="#2f7f8f"/><circle cx="76" cy="195" r="4" fill="#c9b6a4"/><path d="M69 204H83" stroke="#8a97a0" stroke-width="2"/></g>';
+  return svg('14 34 172 222', x + `<g transform="translate(0,32)">${h.front}</g>`);
+}
+/* On the My student page, hair stays down so every style is easy to see. */
+const lookGear = () => Object.assign({}, gear(), { hairDown: 1 });
+const GEAR = {
+  id: '<rect x="14" y="10" width="36" height="46" rx="5" fill="#fff" stroke="#2f7f8f" stroke-width="3"/><rect x="14" y="10" width="36" height="12" fill="#2f7f8f"/><circle cx="32" cy="33" r="7" fill="#c9a98d"/><path d="M20 46H44M24 51H40" stroke="#8a97a0" stroke-width="3" stroke-linecap="round"/>',
+  book: '<rect x="12" y="10" width="34" height="46" rx="4" fill="#e9b44c"/><path d="M19 10V56" stroke="#b98522" stroke-width="3"/><path d="M25 24H40M25 31H40" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M54 14L48 52" stroke="#2f5d8a" stroke-width="5" stroke-linecap="round"/>',
+  scrubs: '<path d="M20 11L7 21L13 34L19 31V57H45V31L51 34L57 21L44 11L32 31Z" fill="#7c2340"/><path d="M20 11L32 34L44 11" stroke="#b4607c" stroke-width="5" fill="none" stroke-linejoin="round"/><rect x="35" y="40" width="7" height="8" fill="none" stroke="#b4607c" stroke-width="2"/>',
+  steth: '<path d="M18 8V24C18 34 24 38 31 38C38 38 44 34 44 24V8M31 38V44C31 52 36 55 42 55" stroke="#26323a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="48" cy="51" r="7" fill="#c8d2d8" stroke="#26323a" stroke-width="3"/>',
+  watch: '<path d="M25 6H39L41 58H23Z" fill="#26323a"/><circle cx="32" cy="32" r="15" fill="#fff" stroke="#26323a" stroke-width="4"/><path d="M32 23V32L38 35" stroke="#26323a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 32L26 40" stroke="#a33b2a" stroke-width="2"/>',
+  badge: '<rect x="11" y="8" width="42" height="50" rx="6" fill="#fff" stroke="#d99a1c" stroke-width="4"/><path d="M32 14l4.700 9.500 10.500 1.500-7.600 7.400 1.800 10.400-9.400-4.900-9.400 4.900 1.800-10.400-7.600-7.400 10.500-1.500z" fill="#d99a1c"/><path d="M20 50H44" stroke="#7c2340" stroke-width="5"/>'
+};
+const gearSvg = k => svg('0 0 64 64', GEAR[k]);
+
+const ICONS = {
+  do: svg('0 0 24 24', '<path d="M12 21C5 15.500 3 12 3 8.500A4.800 4.800 0 0 1 12 6a4.800 4.800 0 0 1 9 2.500C21 12 19 15.500 12 21z" fill="currentColor"/>'),
+  nurse: svg('0 0 24 24', '<path d="M12 3a6 6 0 0 0-6 6v4l-2 4h16l-2-4V9a6 6 0 0 0-6-6zM9.500 19a2.600 2.600 0 0 0 5 0z" fill="currentColor"/>'),
+  no: svg('0 0 24 24', '<path d="M8 2.500H16L21.500 8V16L16 21.500H8L2.500 16V8Z" fill="currentColor"/><path d="M7 12H17" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/>'),
+  yes: svg('0 0 24 24', '<path d="M4 13l5 5L20 6" stroke="currentColor" stroke-width="3.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  not: svg('0 0 24 24', '<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/>'),
+  folder: svg('0 0 24 24', '<path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="currentColor"/>'),
+  speak: svg('0 0 24 24', '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+  stop: svg('0 0 24 24', '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>')
+};
+
+/* Map scenery (viewBox 360 x 600): home at the bottom, the care center at the top */
+function tree(x, y, s, c) { return `<path d="M${x} ${y - 22 * s}L${x + 9 * s} ${y}H${x - 9 * s}Z" fill="${c}"/><path d="M${x} ${y - 30 * s}L${x + 7 * s} ${y - 12 * s}H${x - 7 * s}Z" fill="${c}"/>`; }
+function win(x, y, c, r, w) { let o = ''; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) o += `<rect x="${x + j * w}" y="${y + i * 14}" width="7" height="8" rx="1" fill="#fff4cf"/>`; return o; }
+function mapScenery() {
+  let o = '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9fb"/><stop offset=".25" stop-color="#ddf6ee"/><stop offset="1" stop-color="#bfe8b4"/></linearGradient></defs><rect width="360" height="600" fill="url(#sky)"/>';
+  o += '<circle cx="312" cy="46" r="20" fill="#ffc93c"/><path d="M0 108L52 50L74 34L98 52L150 108Z" fill="#8fc4dc"/><path d="M50 52L74 34L98 52L86 50L75 58L63 49Z" fill="#fff"/><path d="M120 108L190 78L260 108L310 84L360 108V124H0V108Z" fill="#8ad0a2"/>';
+  o += '<path d="M-10 330C80 300 130 352 220 330S330 290 372 306" stroke="#4fc0e0" stroke-width="18" fill="none"/><path d="M20 324h26M210 333h30M290 308h22" stroke="#d7ebf3" stroke-width="2.500" stroke-linecap="round"/>';
+  /* home */ o += '<g><rect x="18" y="478" width="50" height="34" fill="#e9c99a"/><path d="M12 480L43 455L74 480Z" fill="#a5523f"/><rect x="38" y="492" width="12" height="20" fill="#7a4a35"/><rect x="24" y="486" width="9" height="9" fill="#fff4cf"/><rect x="54" y="486" width="9" height="9" fill="#fff4cf"/></g>';
+  /* online class: house with a screen */ o += '<g><rect x="306" y="446" width="44" height="32" rx="3" fill="#35505c"/><rect x="310" y="450" width="36" height="22" fill="#cfe9ee"/><path d="M299 480H357L351 486H305Z" fill="#59707a"/><circle cx="320" cy="458" r="3" fill="#8d5a38"/><circle cx="334" cy="458" r="3" fill="#dfae86"/><circle cx="327" cy="467" r="3" fill="#bf8558"/></g>';
+  /* campus */ o += '<g><rect x="16" y="386" width="64" height="32" fill="#ffdfae"/><path d="M10 388L48 368L86 388Z" fill="#ef7d64"/><path d="M24 392V416M36 392V416M60 392V416M72 392V416" stroke="#fff" stroke-width="4"/><rect x="43" y="398" width="10" height="20" fill="#b9492f"/></g>';
+  /* care center */ o += '<g><rect x="286" y="226" width="64" height="44" fill="#ffffff"/><rect x="282" y="220" width="72" height="8" fill="#1fa08f"/>' + win(292, 233, 4, 2, 14) + '<rect x="312" y="256" width="13" height="14" fill="#1fa08f"/></g>';
+  /* test center */ o += '<g><rect x="20" y="172" width="38" height="46" rx="4" fill="#fff" stroke="#8a97a0" stroke-width="2"/><rect x="31" y="167" width="16" height="9" rx="3" fill="#8a97a0"/><path d="M27 186l3 3 5-6M27 199l3 3 5-6" stroke="#1d7348" stroke-width="2.500" fill="none"/><path d="M40 187H52M40 200H52" stroke="#8a97a0" stroke-width="2.500"/></g>';
+  /* hospital */ o += '<g><rect x="262" y="76" width="66" height="60" fill="#fff"/><rect x="262" y="76" width="66" height="7" fill="#0b7480"/>' + win(268, 103, 4, 2, 15) + '<path d="M295 86V100M288 93H302" stroke="#e5533d" stroke-width="5"/></g>';
+  [[100, 560], [120, 572], [330, 560], [312, 572], [344, 540], [200, 470], [216, 480], [250, 560], [90, 350], [196, 392], [330, 372], [346, 384], [24, 272], [40, 284], [150, 224], [220, 214], [345, 170], [100, 126], [118, 134], [8, 440]].forEach(p => o += tree(p[0], p[1], .9, '#2f9d73'));
+  return o;
+}
+
+/* Small scenes that change as the player answers. Each returns { html, step(k), miss(), complete() } */
+const GERM = (x, y, c, i) => `<g class="germ" data-i="${i}" transform="translate(${x},${y})"><g class="gb"><circle r="8" fill="${c}"/><path d="M0-12V-7M0 7V12M-12 0H-7M7 0H12M-8-8L-5-5M8 8L5 5M8-8L5-5M-8 8L-5 5" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="-3" cy="-1.500" r="1.500" fill="#fff"/><circle cx="3" cy="-1.500" r="1.500" fill="#fff"/><path d="M-3 3Q0 5.500 3 3" stroke="#fff" stroke-width="1.300" fill="none"/></g></g>`;
+function makeScene(kind, box, n) {
+  let html = '', cap = '';
+  const you = state.look;
+  if (kind === 'wash') {
+    const s = SKIN[you.skin], cols = ['#6a9a3b', '#8a5bb0', '#c46a2b'];
+    const spots = [[128, 88], [150, 112], [118, 118], [232, 88], [210, 112], [242, 118], [140, 66], [220, 66], [164, 92], [196, 92], [136, 102], [226, 102]];
+    html = svg('0 0 360 170', '<rect width="360" height="170" fill="#d2f1f0"/><path d="M0 34H360M0 68H360M60 0V130M120 0V130M180 0V130M240 0V130M300 0V130" stroke="#fff" stroke-width="2"/><path d="M60 132H300L280 170H80Z" fill="#fff"/><rect x="40" y="126" width="280" height="10" rx="5" fill="#f4f8f9" stroke="#b9cbd1"/>' +
+      '<path d="M180 14V6M172 6H188" stroke="#8a97a0" stroke-width="6" stroke-linecap="round"/><path d="M180 14C180 14 180 24 180 32" stroke="#8a97a0" stroke-width="12" stroke-linecap="round"/><path class="water" d="M180 40V136" stroke="#7cc0dd" stroke-width="10" stroke-linecap="round" opacity="0"/>' +
+      `<g fill="${s}"><path d="M96 60C112 52 150 54 170 72L178 92C174 100 168 100 162 94L174 112C172 120 164 120 158 112L166 124C160 130 152 126 146 118C128 128 108 120 96 108Z"/><path d="M264 60C248 52 210 54 190 72L182 92C186 100 192 100 198 94L186 112C188 120 196 120 202 112L194 124C200 130 208 126 214 118C232 128 252 120 264 108Z"/></g><path d="M60 58H100V112H60ZM260 58H300V112H260Z" fill="#7c2340"/>` +
+      '<g class="suds" opacity="0" fill="#fff" stroke="#cfe3ea">' + [[140, 80, 13], [160, 98, 15], [180, 84, 14], [202, 100, 15], [220, 80, 13], [124, 100, 11], [238, 100, 11], [180, 108, 12]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('') + '</g>' +
+      spots.map((p, i) => GERM(p[0], p[1], cols[i % 3], i)).join('') + '<g class="shine" opacity="0" fill="#f6b860"><path d="M120 46l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM240 46l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM180 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>');
+    cap = '12 germs on your hands';
+  } else if (kind === 'ppe') { html = '<div class="duo">' + avatarSvg(you, { scrubs: 1, id: 1 }, {}) + '</div>'; cap = 'Scrubs only'; }
+  else if (kind === 'class') {
+    html = '<div class="cams">' + Array.from({ length: n }, (_, i) => `<div class="cam" data-i="${i}"><div class="off">Camera off</div><div class="on">${faceSvg({ skin: (i * 2 + 1) % 5, style: (i * 3 + 1) % 6, hair: i % 5 }, ['#b0683f', '#3f6f8f', '#5d7d4a', '#7a5a8f'][i % 4])}</div></div>`).join('') + '</div>';
+    cap = 'Cameras on: 0 of ' + n;
+  } else if (kind === 'hall') {
+    html = svg('0 0 360 120', '<rect width="360" height="120" fill="#dcf4ef"/><rect y="98" width="360" height="22" fill="#a9d9cd"/><path d="M0 70H360" stroke="#8fcabd" stroke-width="5"/>' +
+      Array.from({ length: n }, (_, i) => { const x = 10 + i * (344 / n), w = 344 / n - 8; return `<g class="door" data-i="${i}"><rect x="${x}" y="26" width="${w}" height="72" rx="2" fill="#4fa9a4"/><rect class="lit" x="${x + 3}" y="29" width="${w - 6}" height="69" fill="#ffe39a" opacity="0"/><g class="lit" opacity="0"><circle cx="${x + w / 2}" cy="58" r="6.500" fill="${SKIN[(i * 2) % 5]}"/><path d="M${x + w / 2 - 10} 88a10 16 0 0 1 20 0z" fill="${['#5d7d4a', '#3f6f8f', '#b0683f'][i % 3]}"/></g><circle class="lamp" cx="${x + w / 2}" cy="15" r="5" fill="#b5cfca"/></g>`; }).join(''));
+    cap = 'Residents helped: 0 of ' + n;
+  } else if (kind === 'day') {
+    html = svg('0 0 360 120', '<defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb199"/><stop offset=".35" stop-color="#8fdcf2"/><stop offset=".75" stop-color="#8fdcf2"/><stop offset="1" stop-color="#ffd479"/></linearGradient></defs><rect width="360" height="120" fill="url(#dg)"/><path d="M0 92Q60 70 120 90T240 88T360 84V120H0Z" fill="#6cc487"/><g><rect x="140" y="56" width="80" height="50" fill="#fff"/><rect x="140" y="56" width="80" height="7" fill="#0b7480"/>' + win(147, 70, 5, 2, 15) + '</g><path d="M20 100Q180 -50 340 100" stroke="#fff" stroke-width="2" stroke-dasharray="2 7" fill="none"/><g class="sun" style="--x:20px;--y:100px"><circle r="13" fill="#ffd166"/><circle r="18" fill="#ffd166" opacity=".35"/></g>');
+    cap = 'Start of your shift';
+  } else if (kind === 'tick') { html = '<div class="ticks">' + Array.from({ length: n }, (_, i) => `<span class="tk" data-i="${i}">${ICONS.yes}</span>`).join('') + '</div>'; }
+  else if (kind === 'road') {
+    html = svg('0 0 360 90', '<rect width="360" height="90" fill="#d3f1d0"/><path d="M0 62Q90 22 180 52T360 34" stroke="#f3dca6" stroke-width="22" fill="none"/><path class="rd" pathLength="100" d="M0 62Q90 22 180 52T360 34" stroke="#0b7480" stroke-width="8" fill="none" stroke-dasharray="0 100"/><g transform="translate(312,2) scale(.62)">' + GEAR.badge + '</g>' + tree(40, 30, .7, '#2f9d73') + tree(150, 86, .7, '#2f9d73') + tree(250, 30, .7, '#2f9d73'));
+  }
+  box.insertAdjacentHTML('beforeend', `<div class="scene sc-${kind}">${html}</div>${cap ? `<p class="pcap" aria-live="polite">${cap}</p>` : ''}`);
+  const all = box.querySelectorAll('.scene'), el = all[all.length - 1], cp = cap ? el.nextElementSibling : null, say = t => { if (cp) cp.textContent = t; };
+  return {
+    step(k) {
+      if (kind === 'wash') {
+        el.querySelector('.water').setAttribute('opacity', k === 0 || k === 3 ? .85 : 0);
+        el.querySelector('.suds').setAttribute('opacity', k === 1 ? .45 : k === 2 ? .95 : 0);
+        const gone = [0, 2, 8, 12, 12, 12][k];
+        el.querySelectorAll('.germ').forEach((g, i) => g.classList.toggle('gone', i < gone));
+        if (k === 5) el.querySelector('.shine').setAttribute('opacity', 1);
+        say(gone < 12 ? (12 - gone) + ' germs left' : k === 5 ? 'All clean!' : 'No germs left. Keep it that way!');
+      } else if (kind === 'ppe') {
+        el.querySelector('.duo').innerHTML = avatarSvg(you, { scrubs: 1, id: 1 }, { gown: k >= 0 && k < 4, gloves: k >= 1 && k < 3 });
+        say(['Gown on', 'Gown and gloves on', 'Giving care', 'Gloves off first. They are the dirtiest part', 'Gown off', 'Clean and safe!'][k]);
+      } else if (kind === 'class') { el.querySelector(`.cam[data-i="${k}"]`).classList.add('live'); say(`Cameras on: ${k + 1} of ${n}`); }
+      else if (kind === 'hall') { const d = el.querySelector(`.door[data-i="${k}"]`); d.classList.add('open'); say(`Residents helped: ${k + 1} of ${n}`); }
+      else if (kind === 'day') { const a = Math.min(1, (k + 1) / n), x = 20 + 320 * a, y = (1 - a) * (1 - a) * 100 + 2 * a * (1 - a) * -50 + a * a * 100; el.querySelector('.sun').style.cssText = `--x:${x}px;--y:${y}px`; say(k + 1 < n ? `${k + 1} of ${n} moments done` : 'End of your shift. Well done!'); }
+      else if (kind === 'tick') el.querySelector(`.tk[data-i="${k}"]`).classList.add('on');
+      else if (kind === 'road') el.querySelector('.rd').setAttribute('stroke-dasharray', (k + 1) / n * 100 + ' 100');
+    },
+    miss() { el.classList.remove('oops'); void el.offsetWidth; el.classList.add('oops'); }
+  };
+}
+
+/* The room for the safety hunt (viewBox 360 x 230). bad: [id, label, x, y, w, h, why] */
+const ROOM_BAD = [
+  ['call', 'Call light on the floor', 196, 172, 42, 40, 'The resident can\'t reach it to call for help. Put it close to them.'],
+  ['bed', 'Bed raised up high', 62, 92, 92, 44, 'A high bed is dangerous. Lower it before you leave.'],
+  ['wheel', 'Bed wheel lock, not locked', 60, 150, 44, 40, 'The bed could roll away. Lock the wheels.'],
+  ['spill', 'Water on the floor', 240, 190, 64, 38, 'Someone could slip. Clean it up right away.'],
+  ['cord', 'Cord across the path', 86, 194, 108, 32, 'Someone could trip. Move it to the wall.'],
+  ['glove', 'Used glove on the food tray', 264, 98, 46, 42, 'Used gloves carry germs. Throw it away, and get a clean tray.']
+];
+const ROOM_OK = [
+  ['photo', 'Family photo', 182, 14, 46, 44, 'Nice to have! Photos make a room feel like home.'],
+  ['window', 'Window with sunlight', 240, 14, 72, 58, 'Light is good for people. This is fine.'],
+  ['glasses', 'Glasses on the shelf', 314, 54, 44, 40, 'Good. Glasses that are clean and easy to find help stop falls.'],
+  ['blanket', 'Warm blanket', 128, 84, 50, 34, 'Warm and comfortable. This is fine.']
+];
+function roomSvg() {
+  return svg('0 0 360 230', '<rect width="360" height="160" fill="#dcf4ef"/><rect y="160" width="360" height="70" fill="#f1ddb4"/><path d="M0 160H360" stroke="#d3b67e" stroke-width="3"/>' +
+    '<rect x="242" y="16" width="68" height="54" fill="#bfe1ee" stroke="#fff" stroke-width="5"/><path d="M276 16V70M242 43H310" stroke="#fff" stroke-width="3"/><circle cx="294" cy="30" r="7" fill="#ffd166"/>' +
+    '<rect x="188" y="20" width="34" height="32" fill="#fff" stroke="#8a5a35" stroke-width="3"/><circle cx="199" cy="34" r="5" fill="#8d5a38"/><circle cx="211" cy="34" r="5" fill="#bf8558"/><path d="M192 49a7 8 0 0 1 14 0zM204 49a7 8 0 0 1 14 0z" fill="#3f6f8f"/>' +
+    '<rect x="316" y="82" width="42" height="5" fill="#8a5a35"/><g fill="none" stroke="#26323a" stroke-width="2"><circle cx="328" cy="76" r="5"/><circle cx="342" cy="76" r="5"/><path d="M333 76H337"/></g>' +
+    '<g class="r-bedhi"><rect x="22" y="112" width="160" height="16" rx="3" fill="#8fa3ad"/><path d="M40 128V166M164 128V166" stroke="#6d818b" stroke-width="7"/><g class="r-body"><rect x="24" y="96" width="156" height="18" rx="6" fill="#fff"/><rect x="14" y="66" width="10" height="64" rx="3" fill="#8a5a35"/><rect x="180" y="86" width="8" height="42" rx="3" fill="#8a5a35"/><ellipse cx="46" cy="92" rx="20" ry="9" fill="#e9f1f4"/><circle cx="50" cy="82" r="11" fill="#bf8558"/><path d="M39 80a11 11 0 0 1 22-2c-6-5-14-5-22 2z" fill="#d8d5d2"/><path d="M62 98C76 84 150 84 178 98V112H62Z" fill="#56b4d8"/><path d="M130 89C146 86 168 90 178 98V112H130Z" fill="#f59b7d"/></g></g>' +
+    '<g><circle cx="40" cy="172" r="7" fill="#26323a"/><circle cx="164" cy="172" r="7" fill="#26323a"/><g class="r-lock"><circle cx="82" cy="170" r="13" fill="#fff" stroke="#a1342a" stroke-width="3"/><path d="M76 170H88V177H76ZM78 170V166a4 4 0 0 1 7-2" stroke="#a1342a" stroke-width="2.200" fill="#f6d0ca"/></g><g class="r-locked"><circle cx="82" cy="170" r="13" fill="#fff" stroke="#1d7348" stroke-width="3"/><path d="M76 169H88V177H76ZM78 169V166a4 4 0 0 1 8 0V169" stroke="#1d7348" stroke-width="2.200" fill="#cdebd6"/></g></g>' +
+    '<rect x="222" y="128" width="14" height="18" rx="2" fill="#fff" stroke="#b99f7a"/><g class="r-cord"><path d="M229 138C236 170 226 196 200 204C170 214 150 196 118 210" stroke="#26323a" stroke-width="3.500" fill="none"/><rect x="92" y="203" width="30" height="13" rx="4" fill="#3d4f5a"/><circle cx="101" cy="209.500" r="2" fill="#fff"/><circle cx="112" cy="209.500" r="2" fill="#fff"/><rect x="225" y="132" width="8" height="10" rx="2" fill="#26323a"/></g><g class="r-cordok"><path d="M229 138C234 152 250 156 262 156" stroke="#26323a" stroke-width="3.500" fill="none"/><rect x="225" y="132" width="8" height="10" rx="2" fill="#26323a"/></g>' +
+    '<g class="r-call"><path d="M186 120C196 150 190 176 206 190" stroke="#8a97a0" stroke-width="3" fill="none"/><rect x="202" y="184" width="26" height="15" rx="6" fill="#fff" stroke="#8a97a0" stroke-width="2"/><circle cx="215" cy="191.500" r="4.500" fill="#d1495b"/></g><g class="r-callok"><rect x="98" y="88" width="26" height="15" rx="6" fill="#fff" stroke="#8a97a0" stroke-width="2"/><circle cx="111" cy="95.500" r="4.500" fill="#d1495b"/></g>' +
+    '<g><rect x="250" y="134" width="84" height="6" rx="2" fill="#8a5a35"/><path d="M292 140V182M272 184H312" stroke="#6d818b" stroke-width="6" stroke-linecap="round"/><ellipse cx="318" cy="130" rx="11" ry="4" fill="#fff" stroke="#8a97a0"/><g class="r-glove"><path d="M278 134c-4-8-2-12 2-11l2 4-1-8c3-2 5 0 5 2l1 5 1-7c3-1 5 0 4 3l0 5 3-4c3 0 3 2 2 4l-4 7z" fill="#4d8fd1" stroke="#2f6ba6" stroke-width="1.200"/></g></g>' +
+    '<g class="r-spill"><ellipse cx="272" cy="208" rx="26" ry="9" fill="#8cc6e0" opacity=".9"/><ellipse cx="264" cy="205" rx="8" ry="2.500" fill="#e4f4fa"/></g>');
+}
+
+/* ============================================================
+   6. ENGINE: saved progress, screens, challenges, report
+   ============================================================ */
+const N = STOPS.length;
+const STORE = 'ready-to-care-na-v1';   /* one name per game in the series, so their progress never mixes */
+/* Progress lives in this browser tab only (sessionStorage): it survives a refresh and is gone when the tab closes.
+   mid holds the parts that are started but not finished: { p: challenge number, log: answers so far, m: place inside the challenge, on: 1 after the first answer } */
+const state = { place: null, look: { skin: 2, style: 1, hair: 0 }, done: {}, res: {}, mid: {}, checks: {}, plan: null, avatar: 0, fs: 'm', motion: null, speak: true, sound: false };
+try {
+  const s = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+  if (s && typeof s === 'object') {
+    if (PLACES[s.place]) state.place = s.place;
+    if (s.look && SKIN[s.look.skin] && STYLES[s.look.style] && HAIR[s.look.hair]) state.look = { skin: s.look.skin, style: s.look.style, hair: s.look.hair };
+    ['done', 'res', 'mid', 'checks', 'plan'].forEach(k => { if (s[k] && typeof s[k] === 'object') state[k] = s[k]; });
+    if (s.avatar >= 0 && s.avatar <= N) state.avatar = s.avatar;
+    if (['m', 'l', 'xl'].includes(s.fs)) state.fs = s.fs;
+    if (s.motion === 'on' || s.motion === 'off') state.motion = s.motion;
+    if (s.speak === false) state.speak = false;
+    if (s.sound === true) state.sound = true;
+  }
+} catch (e) {}
+function save() { try { sessionStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+try { localStorage.removeItem('ready-to-care-v1'); sessionStorage.removeItem('ready-to-care-v1'); } catch (e) {}   /* names used by early drafts */
+
+const app = document.getElementById('app'), sr = document.getElementById('sr');
+const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+let view = { name: state.place ? 'map' : 'home' };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* P fills in {words} from the chosen place; T also makes the text safe for HTML */
+const place = () => PLACES[state.place] || PLACES.wa;
+const P = s => String(s).replace(/\{(\w+)\}/g, (m, k) => place().v[k] !== undefined ? place().v[k] : m);
+const T = s => esc(P(s));
+const forPlace = o => o[state.place] || o.wa;
+const doneCount = () => STOPS.filter(s => state.done[s.id]).length;
+const started = s => !!(state.mid[s.id] && state.mid[s.id].on);
+const hasWork = () => doneCount() > 0 || STOPS.some(started);
+const nextIndex = () => STOPS.findIndex(s => !state.done[s.id]);
+const isOpen = i => i === 0 || !!state.done[STOPS[i - 1].id] || !!state.done[STOPS[i].id];
+const gear = () => { const g = {}; STOPS.forEach(s => { if (state.done[s.id]) g[s.gear] = 1; }); return g; };
+const fb = (kind, title, text) => `<div class="fb ${kind}"><b>${title}</b><p>${text}</p></div>`;
+const calm = () => document.documentElement.classList.contains('calm');
+function announce(msg) { sr.textContent = ''; setTimeout(() => { sr.textContent = msg; }, 30); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const sayBtn = text => canSpeak ? `<button type="button" class="say" data-say="${esc(text)}" aria-label="Listen">${ICONS.speak}</button>` : '';
+function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function toView(el) { try { el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} }
+function focusOn(el) { if (el) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } }
+function resetAll() { state.done = {}; state.res = {}; state.mid = {}; state.checks = {}; state.plan = null; state.avatar = 0; }
+
+/* ---------- sound effects (off unless the player turns them on in Settings) ----------
+   All sounds are made by the browser (Web Audio). There are no sound files to load. */
+var actx = null;
+function audio() {
+  if (!state.sound) return null;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  } catch (e) { return null; }
+}
+function tone(f, at, dur, type, vol, f2) {
+  var c = audio(); if (!c) return;
+  var t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol || .1, t0 + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + .05);
+}
+var SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+var SFX = {
+  pick: function () { tone(740, 0, .07, 'triangle', .07); },
+  good: function () { tone(660, 0, .14, 'sine', .11); tone(990, .08, .22, 'sine', .09); },
+  oops: function () { tone(330, 0, .16, 'sine', .07); tone(262, .11, .22, 'sine', .06); },
+  step: function (k) { var f = SCALE[(k || 0) % SCALE.length]; tone(f, 0, .3, 'triangle', .1); tone(f * 2, .01, .18, 'sine', .025); },
+  chime: function () { [0, 2, 4, 5, 7].forEach(function (n, k) { tone(SCALE[n], k * .09, .5, 'triangle', .08); }); },
+  fanfare: function () { [[0, 0], [2, .12], [4, .24], [7, .36]].forEach(function (x) { tone(SCALE[x[0]], x[1], .45, 'triangle', .1); }); tone(SCALE[7], .5, .9, 'triangle', .1); tone(SCALE[4], .5, .9, 'sine', .05); }
+};
+function sfx(name, arg) { if (!state.sound) return; try { SFX[name](arg); } catch (e) {} }
+
+/* Drag and drop that works with a mouse, a finger, or a pen.
+   Tapping still works too (the element stays a normal button).
+   On touch screens, press and hold for a moment, then drag, so normal scrolling still works. */
+var dragJustHappened = false;
+function enableDrag(el, getTargets, onDrop) {
+  el.addEventListener('pointerdown', function (e) {
+    if (e.button > 0 || el.getAttribute('aria-disabled') === 'true' || el.hidden) return;
+    var sx = e.clientX, sy = e.clientY, lx = sx, ly = sy, touch = e.pointerType !== 'mouse';
+    var dragging = false, ghost = null, over = null, timer = null, rect = el.getBoundingClientRect();
+    function block(ev) { ev.preventDefault(); }
+    function begin() {
+      dragging = true; el.classList.add('dragsrc');
+      ghost = el.cloneNode(true); ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true');
+      ghost.classList.remove('dragsrc', 'shake', 'matched-now'); ghost.classList.add('dragghost');
+      ghost.style.cssText += ';left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px;margin:0;animation:none';
+      document.body.appendChild(ghost);
+      document.addEventListener('touchmove', block, { passive: false });
+      if (touch && navigator.vibrate) { try { navigator.vibrate(8); } catch (x) {} }
+      place(lx, ly);
+    }
+    function place(x, y) {
+      ghost.style.transform = 'translate(' + (x - sx) + 'px,' + (y - sy) + 'px) rotate(-2deg) scale(1.03)';
+      var hit = null;
+      [].forEach.call(getTargets(), function (c) {
+        if (c === el || c.getAttribute('aria-disabled') === 'true' || c.hidden) return;
+        var r = c.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = c;
+      });
+      if (hit !== over) { if (over) over.classList.remove('dropover'); over = hit; if (over) over.classList.add('dropover'); }
+    }
+    function move(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      lx = ev.clientX; ly = ev.clientY;
+      if (!dragging) {
+        if (Math.abs(lx - sx) + Math.abs(ly - sy) < 8) return;
+        if (touch) { clearTimeout(timer); end(); return; } /* a quick swipe is a scroll, not a drag */
+        begin();
+      }
+      place(lx, ly);
+    }
+    function up(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      clearTimeout(timer);
+      var target = dragging ? over : null, was = dragging;
+      end();
+      if (was) {
+        dragJustHappened = true; setTimeout(function () { dragJustHappened = false; }, 60);
+        if (target) onDrop(target);
+      }
+    }
+    function end() {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      document.removeEventListener('touchmove', block, { passive: false });
+      if (over) over.classList.remove('dropover');
+      if (ghost) ghost.remove();
+      el.classList.remove('dragsrc'); dragging = false; ghost = null; over = null;
+    }
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    if (touch) timer = setTimeout(begin, 230);
+  });
+  el.addEventListener('click', function (ev) { if (dragJustHappened) { ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+}
+
+/* ---------- settings ---------- */
+function applySettings() {
+  var h = document.documentElement;
+  h.classList.toggle('fs-l', state.fs === 'l');
+  h.classList.toggle('fs-xl', state.fs === 'xl');
+  var sysCalm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  h.classList.toggle('calm', state.motion ? state.motion === 'off' : sysCalm);
+  h.classList.toggle('nospeak', !state.speak || !canSpeak);
+}
+/* Read aloud: tap once to listen, tap the same button again to stop. */
+var speakingBtn = null;
+function setSpeaking(b) {
+  if (speakingBtn && speakingBtn !== b) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = ICONS.speak; speakingBtn.setAttribute('aria-label', 'Listen'); }
+  speakingBtn = b;
+  if (b) { b.classList.add('on'); b.innerHTML = ICONS.stop; b.setAttribute('aria-label', 'Stop reading'); }
+}
+function stopSpeaking() { if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} } setSpeaking(null); }
+function speak(text, btn) {
+  if (!canSpeak) return;
+  if (btn && speakingBtn === btn) { stopSpeaking(); return; }
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .92;
+    u.onend = u.onerror = function () { if (speakingBtn === btn) setSpeaking(null); };
+    setSpeaking(btn || null);
+    speechSynthesis.speak(u);
+  } catch (e) { setSpeaking(null); }
+}
+var setBtn = document.getElementById('setBtn'), setPanel = document.getElementById('setPanel'), placeBtn = document.getElementById('placeBtn');
+function renderSettings() {
+  function ch(group, val, label, on) { return '<button type="button" data-' + group + '="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; }
+  var motionOn = !calm();
+  setPanel.innerHTML = '<h2>Settings</h2>' +
+    '<fieldset><legend>Text size</legend><div class="choices">' + ch('fs', 'm', 'Normal', state.fs === 'm') + ch('fs', 'l', 'Large', state.fs === 'l') + ch('fs', 'xl', 'Extra large', state.fs === 'xl') + '</div></fieldset>' +
+    '<fieldset><legend>Motion</legend><div class="choices">' + ch('motion', 'on', 'On', motionOn) + ch('motion', 'off', 'Off', !motionOn) + '</div></fieldset>' +
+    '<fieldset><legend>Sound effects</legend><div class="choices">' + ch('sound', 'on', 'On', state.sound) + ch('sound', 'off', 'Off', !state.sound) + '</div></fieldset>' +
+    (canSpeak ? '<fieldset><legend>Read-aloud buttons</legend><div class="choices">' + ch('speak', 'on', 'Show', state.speak) + ch('speak', 'off', 'Hide', !state.speak) + '</div></fieldset>' : '') +
+    (hasWork() ? '<div class="actions"><button type="button" class="linkbtn" data-act="reset">Start over</button></div>' : '') +
+    '<button type="button" class="btn small" data-act="close">Close</button>';
+}
+function openSettings(open) {
+  setPanel.hidden = !open; setBtn.setAttribute('aria-expanded', String(open));
+  if (open) { renderSettings(); setPanel.querySelector('button').focus(); }
+}
+setBtn.addEventListener('click', function () { openSettings(setPanel.hidden); });
+var resetArmed = false;
+setPanel.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fs) { state.fs = b.dataset.fs; }
+  else if (b.dataset.motion) { state.motion = b.dataset.motion; }
+  else if (b.dataset.speak) { state.speak = b.dataset.speak === 'on'; }
+  else if (b.dataset.sound) { state.sound = b.dataset.sound === 'on'; sfx('good'); }
+  else if (b.dataset.act === 'close') { openSettings(false); setBtn.focus(); return; }
+  else if (b.dataset.act === 'reset') {
+    if (!resetArmed) { resetArmed = true; b.textContent = 'Tap again to erase your progress'; setTimeout(function () { resetArmed = false; if (b.isConnected) b.textContent = 'Start over'; }, 4000); return; }
+    resetArmed = false; resetAll(); state.cheered = false; save(); openSettings(false); go({ name: state.place ? 'map' : 'home' }); return;
+  } else return;
+  save(); applySettings(); brandState();
+  var key = Object.keys(b.dataset)[0], val = b.dataset[key];
+  renderSettings(); var again = setPanel.querySelector('[data-' + key + '="' + val + '"]'); if (again) again.focus();
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !setPanel.hidden) { openSettings(false); setBtn.focus(); } });
+document.addEventListener('click', function (e) {
+  /* Close on a click outside the menu. composedPath() still knows the click came from inside the menu
+     after a setting change redraws it (the clicked button is gone by then, which used to close the menu). */
+  if (!setPanel.hidden && !e.composedPath().includes(setPanel) && e.target !== setBtn) openSettings(false);
+  var s = e.target.closest('.say'); if (s) speak(s.getAttribute('data-say'), s);
+});
+/* One button, two jobs: "My student" opens that page, and "Back to Care" returns to where the player was. */
+let cameFrom = null;
+function goHome() { cameFrom = view; go({ name: 'home' }); }
+placeBtn.addEventListener('click', function () { if (view.name === 'home') go(cameFrom || { name: 'map' }); else goHome(); });
+/* The title takes the player to their spot on the map, and their student hops hello.
+   Before the journey starts there is no map yet, so the student on the first page hops. */
+const brandBtn = document.getElementById('brandBtn');
+function hop(el) {
+  if (!el || calm()) return;
+  el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
+  setTimeout(() => el.classList.remove('hop'), 950);
+}
+function brandState() {
+  brandBtn.disabled = !state.place && calm();   /* no motion and no map: nothing to show, so it is plain text */
+  brandBtn.setAttribute('aria-label', state.place ? 'Ready to Care: Nursing Assistant. Go to my spot on the map' : 'Ready to Care: Nursing Assistant');
+}
+brandBtn.addEventListener('click', () => {
+  if (!state.place) { const d = document.getElementById('doll'); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); hop(d); } return; }
+  if (view.name !== 'map') go({ name: 'map' });
+  const tok = document.getElementById('heroTok');
+  tok.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' });
+  setTimeout(() => hop(tok.querySelector('.bob')), 450);
+  announce('You are here on the map.');
+});
+
+/* ---------- animation helpers ---------- */
+function fly(fromEl, toEl) {
+  if (calm() || !fromEl || !toEl || !fromEl.animate) return Promise.resolve();
+  var a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  var c = fromEl.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id');
+  c.style.cssText = 'position:fixed;left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px;margin:0;z-index:50;pointer-events:none;animation:none';
+  document.body.appendChild(c);
+  var dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+  var an = c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.35)', opacity: .15 }], { duration: 600, easing: 'cubic-bezier(.5,0,.3,1)' });
+  return new Promise(function (res) { var finished = false; var done = function () { if (finished) return; finished = true; c.remove(); res(); }; an.onfinish = done; setTimeout(done, 900); });
+}
+/* Confetti. Small: one burst from an element (each prize). Big: waves from the middle, both sides, and the sky (the end). */
+function confetti(big, from) {
+  if (calm()) return;
+  var cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv);
+  var W = cv.width = innerWidth, H = cv.height = innerHeight, ctx = cv.getContext('2d'), k = Math.sqrt(Math.min(1, H / 800));
+  var cols = ['#0b7480', '#ef7d64', '#ffc93c', '#4fc0e0', '#3fae3a', '#7c2340', '#a779c9'], P = [], dur = big ? 6000 : 2600;
+  function add(x, y, vx, vy) { P.push({ x: x, y: y, vx: vx, vy: vy, s: Math.random() * 7 + 5, c: cols[P.length % cols.length], round: Math.random() < .3, r: Math.random() * 6, vr: (Math.random() - .5) * .3 }); }
+  function burst(n, x, y, ang, spread, pow) { for (var i = 0; i < n; i++) { var a = ang + (Math.random() - .5) * spread, v = pow * k * (.45 + Math.random() * .75); add(x, y, Math.cos(a) * v, Math.sin(a) * v); } }
+  function later(ms, f) { setTimeout(function () { if (cv.isConnected) f(); }, ms); }
+  var up = -Math.PI / 2;
+  if (!big) { var b = from && from.getBoundingClientRect(); burst(70, b ? b.left + b.width / 2 : W / 2, b ? b.top + b.height / 2 : H * .35, up, 1.7, 12); }
+  else {
+    burst(170, W / 2, H * .4, up, 2.4, 16);
+    later(400, function () { burst(130, 0, H * .9, -Math.PI / 3, .6, 22); });
+    later(800, function () { burst(130, W, H * .9, -2 * Math.PI / 3, .6, 22); });
+    later(1300, function () { for (var i = 0; i < 160; i++) add(Math.random() * W, -20 - Math.random() * H * .4, (Math.random() - .5) * 2, Math.random() * 2 + 1); });
+  }
+  var start = performance.now();
+  (function frame(now) {
+    var left = dur - (now - start); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = Math.max(0, Math.min(1, left / 700));
+    P.forEach(function (p) {
+      p.vy += .28; p.vx *= .99; p.vy = Math.min(p.vy, 7); p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.s / 2.6, 0, 7); ctx.fill(); } else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    });
+    if (left > 0) requestAnimationFrame(frame); else cv.remove();
+  })(start);
+  setTimeout(function () { if (cv.isConnected) cv.remove(); }, dur + 1500);
+}
+
+/* ---------- navigation ---------- */
+function go(v) { stopSpeaking(); view = v; render(); }
+function render() {
+  brandState();
+  placeBtn.hidden = view.name === 'home' && !state.place;
+  placeBtn.textContent = view.name === 'home' ? 'Back to Care' : 'My student';
+  ({ home: renderHome, map: renderMap, stop: renderStop, facts: renderFacts, report: renderReport })[view.name](view.i);
+  focusOn(app.querySelector('h1'));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Home: choose a look and a place ---------- */
+function renderHome() {
+  const swatch = (key, arr, names) => arr.map((c, i) => `<button type="button" class="sw" data-look="${key}" data-v="${i}" style="--c:${c}" aria-label="${names[i]}" aria-pressed="${state.look[key] === i}"></button>`).join('');
+  app.innerHTML = `<div class="wrap home">
+    <section class="hero"><div class="herotext"><p class="eyebrow">Free · About 35 minutes · No sign-up</p>
+      <h1 class="title">Ready to Care</h1>
+      <p class="job">Nursing Assistant</p>
+      <p class="tagline">Your journey from student to your first shift</p>
+      <p class="lead">Live the whole story: getting ready, class, skills lab, clinical, test day, and your first shift. At the end, you get a plan that shows what you're ready for and what to do next.</p>
+      <p class="muted">Your progress is saved until you close this tab. At the end, you can print your plan or save it as a PDF.</p></div></section>
+    <section class="card maker" aria-label="Make your student"><div class="doll" id="doll">${avatarSvg(state.look, lookGear())}</div>
+      <div class="looks"><h2>This is you</h2>${gear().scrubs ? '' : '<p class="muted">You will earn your scrubs along the way.</p>'}
+        <p class="lk">Skin</p><div class="swrow" role="group" aria-label="Skin tone">${swatch('skin', SKIN, ['Light', 'Light medium', 'Medium', 'Medium dark', 'Dark'])}</div>
+        <p class="lk">Hair</p><div class="choices" role="group" aria-label="Hair style">${STYLES.map((s, i) => `<button type="button" data-look="style" data-v="${i}" aria-pressed="${state.look.style === i}">${s}</button>`).join('')}</div>
+        <p class="lk">Hair color</p><div class="swrow" role="group" aria-label="Hair color">${swatch('hair', HAIR, ['Black', 'Brown', 'Light brown', 'Gray', 'Red'])}</div></div></section>
+    <h2 class="q">Where will you train?</h2>
+    <div class="places">${PLACE_ORDER.map(k => { const W = PLACES[k]; return `<button type="button" class="place" data-pick="${k}"><span class="wsub">${esc(W.sub)}</span><span class="wname">${esc(W.name)}</span><span class="wdesc">${esc(W.desc)}</span><span class="btn">${state.place === k && hasWork() ? 'Keep playing' : 'Start here'}</span></button>`; }).join('')}</div>
+    <p class="banner">Use <b>Settings</b> for bigger text, less motion, sound effects, or read-aloud buttons.</p></div>`;
+}
+
+/* ---------- Map ---------- */
+const PTS = [[62, 540], [270, 478], [110, 412], [256, 268], [92, 208], [232, 118]];
+const START = [150, 585], ALL = [START].concat(PTS);
+function segPath(i) {
+  const p = j => ALL[Math.max(0, Math.min(ALL.length - 1, j))], [p0, p1, p2, p3] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+  const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+  return 'M' + p1.join(' ') + 'C' + c1.map(Math.round).join(' ') + ' ' + c2.map(Math.round).join(' ') + ' ' + p2.join(' ');
+}
+function renderMap() {
+  const n = doneCount(), nx = nextIndex(), target = nx === -1 ? N : nx + 1, from = Math.min(state.avatar, target);
+  let segs = '', mk = '';
+  for (let i = 0; i < ALL.length - 1; i++) segs += `<path class="seg${i < from ? ' walked' : ''}" id="seg${i}" d="${segPath(i)}"/>`;
+  STOPS.forEach((s, i) => {
+    const [x, y] = PTS[i], done = !!state.done[s.id], open = isOpen(i), cur = i === nx, side = x > 180;
+    mk += `<button type="button" class="mk ${done ? 'done' : cur ? 'current' : ''}" style="left:${x / 3.6}%;top:${y / 6}%" data-stop="${i}"${open ? '' : ' disabled'} aria-label="Part ${i + 1}: ${esc(s.place)}, ${done ? 'done, play again' : cur ? 'play now' : 'locked'}">${done ? '✓' : i + 1}</button>` +
+      `<span class="mkl${open ? '' : ' locked'}" aria-hidden="true"${open ? ` data-stop="${i}"` : ''} style="top:${y / 6}%;${side ? `right:calc(${100 - x / 3.6}% + 28px)` : `left:calc(${x / 3.6}% + 28px)`}">${esc(s.place)}</span>`;
+  });
+  const ap = ALL[from];
+  app.innerHTML = `<div class="wrap"><div class="maptop"><div class="doll small">${avatarSvg(state.look, gear())}</div>
+      <div class="intro"><p class="eyebrow">${T(place().name)} · ${T('{job}')}</p><h1>Your journey</h1>
+      <p class="muted">${n === 0 ? 'Six parts, from your paperwork to your first shift. You earn something to wear or carry in each one.' : n < N ? `You have ${n} of ${N}. You can play a finished part again, with some new questions.` : 'You finished all six parts! Play any part again to make your report stronger.'}</p>
+      <ul class="gearrow" aria-label="What you earned">${STOPS.map(s => `<li class="${state.done[s.id] ? 'got' : ''}">${state.done[s.id] ? gearSvg(s.gear) : ''}<span class="sr">${T(s.prize)}: ${state.done[s.id] ? 'earned' : 'not yet'}</span></li>`).join('')}</ul></div></div>
+    <div class="actions center">${nx === -1 ? '<button type="button" class="btn big" data-go="report">See my readiness report</button>' : `<button type="button" class="btn big" data-stop="${nx}">${started(STOPS[nx]) ? 'Keep playing' : 'Play'} Part ${nx + 1}: ${esc(STOPS[nx].place)}</button>`}
+      <button type="button" class="btn secondary" data-go="facts">The facts</button></div>
+    <div class="map"><svg viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true">${mapScenery()}${segs}</svg>${mk}
+      <div class="hero-token" id="heroTok" style="left:${ap[0] / 3.6}%;top:${ap[1] / 6}%"><div class="bob">${faceSvg(state.look, gear().scrubs ? '#7c2340' : '#3f7fc4')}</div></div></div></div>`;
+  if (from < target) walk(from, target);
+}
+function walk(from, to) {
+  const tok = document.getElementById('heroTok');
+  const put = (x, y) => { tok.style.left = x / 3.6 + '%'; tok.style.top = y / 6 + '%'; };
+  let i = from, over = false;
+  function finish() { over = true; state.avatar = to; save(); put(ALL[to][0], ALL[to][1]); for (let j = 0; j < to; j++) { const s = document.getElementById('seg' + j); if (s) s.classList.add('walked'); } }
+  if (calm()) { finish(); return; }
+  const safety = setTimeout(() => { if (!over && tok.isConnected) finish(); }, 1200 * (to - from) + 800);
+  (function step() {
+    if (over || !tok.isConnected) return;
+    if (i >= to) { clearTimeout(safety); finish(); return; }
+    const path = document.getElementById('seg' + i), len = path.getTotalLength(); let t0 = null;
+    requestAnimationFrame(function frame(now) {
+      if (over || !tok.isConnected) return;
+      if (t0 === null) t0 = now;
+      const k = Math.min(1, (now - t0) / 900), pt = path.getPointAtLength(len * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)); put(pt.x, pt.y);
+      if (k < 1) requestAnimationFrame(frame); else { path.classList.add('walked'); i++; step(); }
+    });
+  })();
+}
+
+/* ---------- The facts ---------- */
+function renderFacts() {
+  const dl = rows => '<dl class="facts">' + rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${T(r[1])}</dd></div>`).join('') + '</dl>';
+  app.innerHTML = `<div class="wrap"><div class="stoptop"><button type="button" class="btn mapbtn" data-go="map"><span aria-hidden="true">←</span> Back to the map</button></div>
+    <p class="eyebrow">${T(place().name)}</p><h1>The facts</h1>
+    <div class="card"><h2>The training</h2>${dl(place().glance)}<p class="muted small">${T(place().glanceNote)}</p></div>
+    <div class="card"><h2>The job</h2>${dl(JOB_FACTS)}<p class="muted small">From the U.S. Bureau of Labor Statistics, Occupational Outlook Handbook (updated August 2026).</p></div></div>`;
+}
+
+/* ---------- A part: story, challenges, prize ---------- */
+function renderStop(i) {
+  const s = STOPS[i]; let k = 0;
+  app.innerHTML = `<div class="wrap"><div class="stoptop"><button type="button" class="btn mapbtn" data-go="map"><span aria-hidden="true">←</span> Back to the map</button><span class="eyebrow">Part ${i + 1} of ${N}</span></div>
+    <p class="eyebrow">${T(s.when)}</p><h1>${esc(s.place)}</h1>
+    <ol class="steps" aria-label="Steps"><li id="st1" class="on">1. Story</li><li id="st2">2. Challenge</li><li id="st3">3. Prize</li></ol>
+    <section id="talk" aria-label="Story"><div id="lines"></div><div class="actions"><button type="button" class="btn big" id="talkNext">Next</button></div></section>
+    <section class="card" id="puzzle" hidden aria-label="Challenge"></section><section id="prize" hidden aria-label="Prize"></section></div>`;
+  if (started(s)) {
+    const v = view;
+    document.getElementById('talk').innerHTML = '<p class="banner">Welcome back! You are right where you left off.</p>'; stepOn(2);
+    setTimeout(() => { if (view === v) runPhases(i); }, 0); return;
+  }
+  const lines = document.getElementById('lines'), next = document.getElementById('talkNext');
+  function addLine() {
+    const [w, raw] = s.say[k], who = PEOPLE[w], text = P(raw), name = P(who.name), d = document.createElement('div');
+    d.className = 'line'; d.innerHTML = `<div class="face" aria-hidden="true">${faceSvg(who.face, who.shirt)}</div><div class="bubble"><p class="gname">${esc(name)} ${sayBtn(text)}</p><p>${esc(text)}</p></div>`;
+    lines.appendChild(d); announce(name + ': ' + text); k++;
+    next.textContent = k < s.say.length ? 'Next' : "Let's go!";
+  }
+  addLine();
+  next.addEventListener('click', () => {
+    if (k < s.say.length) { addLine(); return; }
+    next.parentNode.remove(); stepOn(2);
+    runPhases(i);
+  });
+}
+function stepOn(n) { for (let j = 1; j <= 3; j++) { const el = document.getElementById('st' + j); if (el) el.className = j < n ? 'done' : j === n ? 'on' : ''; } }
+/* Runs the challenges one after another. The log collects first-try scores: { a: area, t: topic, s: 0 to 1 }.
+   Every answer is saved, so the player can leave and come back to the same spot. */
+function runPhases(i) {
+  const s = STOPS[i], box = document.getElementById('puzzle'), mid = state.mid[s.id] || (state.mid[s.id] = { p: 0, log: [], m: {} });
+  const keep = () => { mid.on = 1; save(); };
+  box.hidden = false;
+  (function next() {
+    if (mid.p >= s.phases.length) { box.hidden = true; state.res[s.id] = mid.log; delete state.mid[s.id]; finishStop(i); return; }
+    const here = mid.p, ph = s.phases[here], open = ph.type === 'week' || ph.type === 'self';   /* open: answers can still change until "Next" */
+    const advance = () => { if (mid.p === here) { mid.p++; mid.m = {}; keep(); } };
+    stopSpeaking();
+    box.innerHTML = s.phases.length > 1 ? `<p class="eyebrow">Challenge ${here + 1} of ${s.phases.length}</p>` : '';
+    PHASE[ph.type](ph, box, (a, t, v) => mid.log.push({ a, t, s: v }), label => {
+      if (!open) advance();
+      const row = document.createElement('div'); row.className = 'actions';
+      row.innerHTML = `<button type="button" class="btn big">${label || (here + 1 < s.phases.length ? 'Next challenge' : 'Finish')}</button>`;
+      box.appendChild(row); row.firstChild.addEventListener('click', () => { advance(); next(); }); row.firstChild.focus({ preventScroll: true });
+      const r = row.getBoundingClientRect(); if (r.bottom > innerHeight) row.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'end' });
+    }, mid.m, keep);
+    focusOn(box.querySelector('h2')); toView(box);
+  })();
+}
+function finishStop(i) {
+  const s = STOPS[i], first = !state.done[s.id], before = avatarSvg(state.look, gear());
+  state.done[s.id] = true; save(); stepOn(3); sfx('chime');
+  const prize = document.getElementById('prize'), n = doneCount(), all = n === N; prize.hidden = false;
+  prize.innerHTML = `<div class="real"><p class="label">In real life ${sayBtn(P(s.real))}</p><p>${T(s.real)}</p></div>
+    <div class="reward"><div class="dress"><div class="doll" id="dress">${first ? before : avatarSvg(state.look, gear())}</div><div class="newgear">${gearSvg(s.gear)}</div></div>
+    <h2>${first ? 'You earned ' + T(s.prize) + '!' : 'Nice practice!'}</h2><p class="muted">${first ? `${n} of ${N} parts done` : 'Your report now uses your newest answers.'}</p></div>
+    <div class="actions center"><button type="button" class="btn big" data-go="${all ? 'report' : 'map'}">${all ? 'See my readiness report' : 'Back to the map'}</button></div>`;
+  focusOn(prize.querySelector('h2')); toView(document.querySelector('.steps'));
+  if (first) setTimeout(() => { const d = document.getElementById('dress'); if (d) { d.innerHTML = avatarSvg(state.look, gear()); bump(d); confetti(false, prize.querySelector('.newgear')); } }, calm() ? 0 : 900);
+}
+
+/* ---------- Challenges ---------- */
+/* Number keys pick an answer while the list is on screen */
+function numberKeys(box, getButtons) {
+  document.addEventListener('keydown', function onKey(e) {
+    const bs = box.isConnected && getButtons();
+    if (!bs) { document.removeEventListener('keydown', onKey); return; }
+    if (!/^[1-9]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || !setPanel.hidden) return;
+    const b = bs[+e.key - 1]; if (b) { e.preventDefault(); b.click(); }
+  });
+}
+const head = (title, intro) => `<h2 class="q">${T(title)} ${sayBtn(P(title) + ' ' + P(intro || ''))}</h2>${intro ? `<p class="muted">${T(intro)}</p>` : ''}`;
+const POOLS = { Q_STUDY, Q_BASICS, Q_EXAM, Q_ROLE, SHIFT };
+
+/* mem = the saved place inside this challenge; keep() saves it */
+const PHASE = {
+  /* Questions with three answers. Only the first try counts for the report. */
+  quiz(ph, box, log, done, mem, keep) {
+    const list = (mem.list || []).map(([area, pool, k]) => ({ q: POOLS[pool][k], area, pool }));
+    if (!list.length) ph.draw.forEach(([area, pool, n]) => {
+      let qs = POOLS[pool].filter(q => !q.only || q.only === state.place);
+      if (n < qs.length) {
+        qs = shuffle(qs); const pick = [], seen = {};
+        qs.forEach(q => { if (pick.length < n && !seen[q.t]) { seen[q.t] = 1; pick.push(q); } });
+        qs.forEach(q => { if (pick.length < n && !pick.includes(q)) pick.push(q); });
+        qs = pick;
+      }
+      qs.forEach(q => list.push({ q, area, pool }));
+    });
+    mem.list = list.map(x => [x.area, x.pool, POOLS[x.pool].indexOf(x.q)]);
+    box.insertAdjacentHTML('beforeend', head(ph.title, ph.intro));
+    const scene = makeScene(ph.scene, box, list.length);
+    const area = document.createElement('div'); box.appendChild(area);
+    let cur = mem.cur || 0, btns = null;
+    for (let j = 0; j < cur; j++) scene.step(j);
+    function show() {
+      const { q, area: a } = list[cur], order = shuffle([0, 1, 2]); let first = !mem.tried, solved = false;
+      area.innerHTML = `<p class="deckcount">${q.time ? `<span class="clock">${q.time}</span>` : ''}${cur + 1} of ${list.length}</p>` +
+        (q.note ? `<div class="note"><b>${esc(NOTE.title)}</b><ul>${NOTE.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '') +
+        `<h3 class="q ask">${T(q.q)} ${sayBtn((q.note ? NOTE.title + '. ' + NOTE.lines.join(' ') + ' ' : '') + P(q.q) + ' ' + order.map((o, j) => `${j + 1}: ${P(q.o[o])}.`).join(' '))}</h3>` +
+        `<div class="opts" role="group" aria-label="Answers">${order.map((o, j) => `<button type="button" class="opt" data-o="${o}"><span class="num" aria-hidden="true">${j + 1}</span><span>${T(q.o[o])}</span></button>`).join('')}</div><div class="pfb" aria-live="polite"></div>`;
+      btns = [...area.querySelectorAll('.opt')]; const out = area.querySelector('.pfb');
+      btns.forEach(b => b.addEventListener('click', () => {
+        if (solved || b.getAttribute('aria-disabled') === 'true') return;
+        const o = +b.dataset.o;
+        if (first) { log(a, q.t, o === 0 ? 1 : 0); first = false; mem.tried = 1; keep(); }
+        if (o !== 0) { b.classList.add('tried'); b.setAttribute('aria-disabled', 'true'); shake(b); scene.miss(); sfx('oops'); out.innerHTML = fb('ok', 'Not quite. Try again', T(q.f[o])); return; }
+        solved = true; b.classList.add('right'); btns.forEach(x => x.setAttribute('aria-disabled', 'true'));
+        scene.step(cur); sfx('step', cur);
+        out.innerHTML = fb('good', 'Good answer', T(q.f[0]));
+        cur++; mem.cur = cur; mem.tried = 0; keep();
+        if (cur < list.length) {
+          const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn'; nb.textContent = 'Next';
+          out.after(nb); nb.addEventListener('click', () => { show(); focusOn(area.querySelector('h3')); }); nb.focus({ preventScroll: true });
+          if (nb.getBoundingClientRect().bottom > innerHeight) nb.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'end' });
+        } else { btns = null; done(); }
+      }));
+    }
+    show();
+    numberKeys(box, () => cur < list.length ? btns : null);
+  },
+
+  /* Put the steps in order */
+  order(ph, box, log, done, mem, keep) {
+    const steps = ph.steps === 'PATH' ? forPlace(PATH) : { WASH, PPE }[ph.steps], n = steps.length;
+    let order = mem.order || shuffle(steps.map((_, i) => i)); if (!mem.order && order[0] === 0) order.push(order.shift());
+    mem.order = order;
+    box.insertAdjacentHTML('beforeend', head(ph.title));
+    const scene = makeScene(ph.scene, box, n); let cur = mem.cur || 0, miss = mem.miss || 0, first = !mem.tried;
+    box.insertAdjacentHTML('beforeend', `<p class="hint">Tap the next step, or drag it into the list.</p><ol class="slots" aria-label="Your steps">${steps.map(() => '<li class="slot">?</li>').join('')}</ol><div class="pfb" aria-live="polite"></div>
+      <div class="opts">${order.map((o, j) => `<button type="button" class="opt" data-o="${o}"><span class="num" aria-hidden="true">${j + 1}</span><span>${T(steps[o])}</span></button>`).join('')}</div>`);
+    const slots = box.querySelectorAll('.slot'), ol = box.querySelector('.slots'), out = box.querySelector('.pfb'), btns = [...box.querySelectorAll('.opt')];
+    for (let j = 0; j < cur; j++) { slots[j].textContent = P(steps[j]); slots[j].classList.add('full'); btns.find(x => +x.dataset.o === j).hidden = true; scene.step(j); }
+    function take(b) {
+      if (b.hidden) return;
+      if (+b.dataset.o !== cur) { if (first) { miss++; first = false; mem.miss = miss; mem.tried = 1; keep(); } shake(b); scene.miss(); sfx('oops'); out.innerHTML = fb('ok', 'Not yet', cur === 0 ? 'That comes later. What do you do first?' : `That comes later. What do you do right after this: ${T(steps[cur - 1])}?`); return; }
+      slots[cur].textContent = P(steps[cur]); slots[cur].classList.add('full'); b.hidden = true;
+      scene.step(cur); sfx('step', cur); cur++; first = true; mem.cur = cur; mem.tried = 0; keep();
+      if (cur < n) { out.innerHTML = fb('good', 'Yes!', `Step ${cur} of ${n} is done. What comes next?`); const nb = btns.find(x => !x.hidden); if (nb) nb.focus({ preventScroll: true }); }
+      else { out.innerHTML = fb('good', 'You did it!', miss === 0 ? 'Every step was right the first time.' : 'Now you know the order.'); box.querySelector('.hint').remove(); box.querySelector('.opts').remove(); for (let j = 0; j < n; j++) log(ph.area, ph.topic, j < miss ? 0 : 1); done(); }
+    }
+    btns.forEach(b => { b.addEventListener('click', () => take(b)); enableDrag(b, () => [ol], () => take(b)); });
+    numberKeys(box, () => cur < n ? btns : null);
+  },
+
+  /* Sort cards into groups */
+  sort(ph, box, log, done, mem, keep) {
+    const role = ph.cards === 'role', buckets = role ? ROLE_BUCKETS : FACT_BUCKETS;
+    const items = mem.items || (role ? shuffle(['do', 'nurse', 'no'].flatMap(b => shuffle(ROLE_CARDS[b]).slice(0, 3).map(c => ({ b, text: c[0], why: c[1] }))))
+      : shuffle(forPlace(FACTS)).map(c => ({ b: c[0], text: c[1], why: c[2] })));
+    mem.items = items;
+    const n = items.length; let cur = mem.cur || 0, busy = false, first = true;
+    box.insertAdjacentHTML('beforeend', head(ph.title));
+    const scene = makeScene(ph.scene, box, n);
+    box.insertAdjacentHTML('beforeend', `<p class="hint">Tap a group, or drag the card onto it.<span class="kbtip"> On a keyboard, press ${role ? '1, 2, or 3' : '1 or 2'}.</span></p>
+      <div class="deal"><div class="deckcount"></div><div class="dcard" tabindex="-1"><p></p></div></div>
+      <div class="buckets b${buckets.length}" role="group" aria-label="Choose a group">${buckets.map(b => `<button type="button" class="bucket" data-b="${b.id}"><span class="bicon">${ICONS[b.id]}</span><span class="blabel">${esc(b.label)}</span><span class="bgloss">${esc(b.gloss)}</span></button>`).join('')}</div><div class="pfb" aria-live="polite"></div>`);
+    const card = box.querySelector('.dcard'), out = box.querySelector('.pfb'), btns = [...box.querySelectorAll('.bucket')];
+    function show() {
+      card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+      card.querySelector('p').innerHTML = T(items[cur].text) + ' ' + sayBtn(P(items[cur].text));
+      box.querySelector('.deckcount').textContent = `Card ${cur + 1} of ${n}`; first = !mem.tried;
+      btns.forEach(b => { b.classList.remove('tried'); b.removeAttribute('aria-disabled'); });
+      if (cur) announce(P(items[cur].text));
+    }
+    function choose(b, dropped) {
+      if (busy || cur >= n || b.getAttribute('aria-disabled') === 'true') return;
+      const it = items[cur], pick = b.dataset.b, right = pick === it.b, half = role && it.b === 'no' && pick === 'nurse';
+      if (first) { log(ph.area, role ? 'My job or the nurse\'s job' : 'How the tests work', right ? 1 : half ? .5 : 0); first = false; mem.tried = 1; keep(); }
+      if (!right && !half) { b.classList.add('tried'); b.setAttribute('aria-disabled', 'true'); shake(card); scene.miss(); sfx('oops'); out.innerHTML = fb('ok', 'Think again', esc(role ? ROLE_MISS[it.b][pick] : 'Try the other one.')); return; }
+      busy = true;
+      out.innerHTML = half ? fb('ok', 'Almost', esc(ROLE_MISS.no.nurse)) : fb('good', 'Good choice', role ? T(it.why) : (it.b === 'yes' ? 'True. ' : 'Not true. ') + T(it.why));
+      (dropped ? Promise.resolve() : fly(card, b)).then(() => {
+        scene.step(cur); sfx('step', cur); busy = false; cur++; mem.cur = cur; mem.tried = 0; keep();
+        if (cur < n) show(); else { ['.hint', '.deal', '.buckets'].forEach(q => box.querySelector(q).remove()); done(); }
+      });
+    }
+    for (let j = 0; j < cur; j++) scene.step(j);
+    show();
+    btns.forEach(b => b.addEventListener('click', () => choose(b, false)));
+    enableDrag(card, () => btns, b => choose(b, true));
+    numberKeys(box, () => cur < n ? btns : null);
+  },
+
+  /* Pack the folder: find the things you need */
+  gather(ph, box, log, done, mem, keep) {
+    const cards = forPlace(FOLDER), need = cards.filter(c => c[0]).length; let got = 0;
+    box.insertAdjacentHTML('beforeend', head(`Pack your folder. Find the ${need} things you need before day one.`) +
+      `<p class="hint">Tap a card, or drag it into your folder.</p><div class="bag"><div class="bagicon">${ICONS.folder}</div><div style="flex:1 1 220px"><b>Your folder:</b> <span class="counter">0 of ${need}</span><ol class="slots">${'<li class="slot">Empty</li>'.repeat(need)}</ol></div></div>
+      <div class="pfb" aria-live="polite"></div><div class="cards">${shuffle(cards.map((_, i) => i)).map(i => `<button type="button" class="gcard" data-k="${i}">${esc(cards[i][1])}</button>`).join('')}</div>`);
+    const out = box.querySelector('.pfb'), slots = box.querySelectorAll('.slot'), bag = box.querySelector('.bag');
+    mem.got = mem.got || [];
+    mem.got.forEach(i => { slots[got].textContent = cards[i][1]; slots[got].classList.add('full'); box.querySelector(`.gcard[data-k="${i}"]`).hidden = true; got++; });
+    box.querySelector('.counter').textContent = `${got} of ${need}`;
+    function packed() { box.querySelector('.cards').remove(); box.querySelector('.hint').remove(); out.innerHTML = fb('good', 'Your folder is ready!', 'Your program will give you the full list. Follow that list, and ask about anything you don\'t understand.'); done(); }
+    function take(b, dropped) {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      const c = cards[+b.dataset.k]; b.setAttribute('aria-disabled', 'true');
+      if (!c[0]) { b.classList.add('nope'); shake(b); sfx('oops'); out.innerHTML = fb('ok', 'You don\'t need this', T(c[2])); return; }
+      const k = got++; mem.got.push(+b.dataset.k); keep(); out.innerHTML = fb('good', 'Packed', T(c[2]));
+      (dropped ? Promise.resolve() : fly(b, slots[k])).then(() => {
+        b.hidden = true; slots[k].textContent = c[1]; slots[k].classList.add('full'); sfx('step', k); bump(box.querySelector('.bagicon'));
+        box.querySelector('.counter').textContent = `${k + 1} of ${need}`;
+        if (k + 1 === need) packed();
+      });
+    }
+    box.querySelectorAll('.gcard').forEach(b => { b.addEventListener('click', () => take(b, false)); enableDrag(b, () => [bag], () => take(b, true)); });
+    if (got === need) packed();
+  },
+
+  /* A checklist about the player's own life. Answers are saved right away, in this tab only. */
+  self(ph, box, log, done, mem, keep) {
+    const fit = ph.area === 'fit', rows = fit ? FIT.map(r => [r[0], r[1], '', r[2]]) : forPlace(CHECKS[ph.area]);
+    const opts = fit ? [[2, "I'm ready"], [1, 'I think so'], [0, "I'm worried"]] : [[2, 'Ready to go'], [1, 'Working on it'], [0, 'I need help']];
+    const ans = Object.assign({}, state.checks[ph.area]); let shown = false;
+    box.insertAdjacentHTML('beforeend', head(ph.title, ph.intro) + `<div class="checks">${rows.map(r => `<fieldset data-id="${r[0]}"><legend>${T(r[1])} ${sayBtn(P(r[1]) + '. ' + P(r[2]))}</legend>${r[2] ? `<p class="muted">${T(r[2])}</p>` : ''}<div class="choices">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${ans[r[0]] === o[0]}">${o[1]}</button>`).join('')}</div><p class="tip" aria-live="polite"></p></fieldset>`).join('')}</div><p class="left muted" aria-live="polite"></p>`);
+    const left = box.querySelector('.left');
+    function refresh(id) {
+      rows.forEach(r => { const f = box.querySelector(`[data-id="${r[0]}"]`), tip = f.querySelector('.tip'), v = ans[r[0]], want = v === 0 || (v === 1 && !fit) ? P(r[3]) : ''; if (tip.textContent !== want) tip.textContent = want; f.className = v === undefined ? '' : 'v' + v; });
+      const m = rows.filter(r => ans[r[0]] === undefined).length;
+      left.textContent = m ? `${m} left to answer` : 'Thank you for being honest. This goes in your plan.';
+      if (!m && !shown) { shown = true; done(); }
+    }
+    box.querySelectorAll('.checks .choices button').forEach(b => b.addEventListener('click', () => {
+      const id = b.closest('fieldset').dataset.id; ans[id] = +b.dataset.v; state.checks[ph.area] = ans; keep(); sfx('pick');
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); refresh(id); b.focus({ preventScroll: true });
+    }));
+    refresh();
+  },
+
+  /* Does it fit? The player plans one busy week (168 hours). */
+  week(ph, box, log, done, mem, keep) {
+    const R = [['class', 'Class and lab', '#0b7480', 60], ['study', 'Homework and practice', '#ef7d64', 40], ['job', 'My job', '#3b8fd6', 60], ['family', 'Caring for family', '#62ad3a', 80], ['travel', 'Getting places', '#a779c9', 30], ['sleep', 'Sleep', '#3f56a6', 84], ['life', 'Meals, chores, and rest', '#f2b632', 60]];
+    const plan = state.plan = Object.assign({ class: place().busyWeek, study: 8, job: 20, family: 14, travel: 6, sleep: 56, life: 21 }, state.plan || {});
+    box.insertAdjacentHTML('beforeend', head('Does it fit? Plan one busy week.', place().busyNote) +
+      `<p>Every week has 168 hours. Move the sliders to match your real life.</p><div class="weekbar" aria-hidden="true">${R.map(r => `<span data-b="${r[0]}" style="background:${r[2]}"></span>`).join('')}</div><div class="weekmsg" aria-live="polite"></div>
+      <div class="sliders">${R.map(r => `<label><span class="dot" style="background:${r[2]}"></span><span class="sl">${r[1]}</span><output id="o-${r[0]}"></output><input type="range" min="0" max="${r[3]}" step="1" value="${plan[r[0]]}" data-r="${r[0]}"></label>`).join('')}</div>`);
+    const msg = box.querySelector('.weekmsg'); let timer;
+    function draw(now) {
+      const sum = R.reduce((a, r) => a + plan[r[0]], 0), w = Math.max(168, sum);
+      R.forEach(r => { box.querySelector(`[data-b="${r[0]}"]`).style.width = plan[r[0]] / w * 100 + '%'; box.querySelector('#o-' + r[0]).textContent = plan[r[0]] + (r[0] === 'sleep' ? ` hours (${(plan.sleep / 7).toFixed(1)} a night)` : ' hours'); });
+      const say = () => { const f = weekFit(); msg.innerHTML = fb(f.kind, f.title, f.text); };
+      if (now) say(); else { clearTimeout(timer); timer = setTimeout(say, 250); }
+    }
+    box.querySelectorAll('input[type=range]').forEach(x => x.addEventListener('input', () => { plan[x.dataset.r] = +x.value; keep(); draw(); }));
+    draw(true); done("This is my real week");
+  },
+
+  /* Find what is not safe in the room */
+  room(ph, box, log, done, mem, keep) {
+    const all = ROOM_BAD.map(r => ({ r, bad: 1 })).concat(ROOM_OK.map(r => ({ r, bad: 0 }))), n = ROOM_BAD.length, hit = mem.hit = mem.hit || []; let found = 0, wrong = 0;
+    box.insertAdjacentHTML('beforeend', head(`Make this room safe. Find ${n} things that are not safe.`) + `<p class="hint">Tap them in the picture. Some things in the room are fine.</p>
+      <div class="room"><div class="roomart">${roomSvg()}</div>${shuffle(all).map(x => `<button type="button" class="spot" data-id="${x.r[0]}" aria-label="${esc(x.r[1])}" style="left:${x.r[2] / 3.6}%;top:${x.r[3] / 2.3}%;width:${x.r[4] / 3.6}%;height:${x.r[5] / 2.3}%"></button>`).join('')}</div>
+      <p><b class="counter">0 of ${n}</b> fixed <button type="button" class="linkbtn" id="asList">Show the room as a list</button></p><div class="roomlist cards" hidden>${shuffle(all).map(x => `<button type="button" class="gcard" data-id="${x.r[0]}">${esc(x.r[1])}</button>`).join('')}</div><div class="pfb" aria-live="polite"></div>`);
+    const out = box.querySelector('.pfb'), room = box.querySelector('.room'), list = box.querySelector('.roomlist'), tog = box.querySelector('#asList');
+    hit.forEach(id => { const x = all.find(y => y.r[0] === id); box.querySelectorAll(`[data-id="${id}"]`).forEach(y => { y.setAttribute('aria-disabled', 'true'); y.classList.add(x.bad ? 'fixed' : 'fine'); }); if (x.bad) { found++; room.classList.add('ok-' + id); } else wrong++; });
+    box.querySelector('.counter').textContent = `${found} of ${n}`;
+    tog.addEventListener('click', () => { list.hidden = !list.hidden; tog.textContent = list.hidden ? 'Show the room as a list' : 'Hide the list'; });
+    box.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true' || found >= n) return;
+      const x = all.find(y => y.r[0] === b.dataset.id); hit.push(x.r[0]); keep();
+      box.querySelectorAll(`[data-id="${x.r[0]}"]`).forEach(y => { y.setAttribute('aria-disabled', 'true'); y.classList.add(x.bad ? 'fixed' : 'fine'); });
+      if (!x.bad) { wrong++; sfx('oops'); out.innerHTML = fb('ok', 'This is fine', esc(x.r[6])); return; }
+      found++; room.classList.add('ok-' + x.r[0]); sfx('step', found - 1); out.innerHTML = fb('good', 'Fixed!', esc(x.r[6])); box.querySelector('.counter').textContent = `${found} of ${n}`;
+      if (found === n) { for (let j = 0; j < n; j++) log(ph.area, 'Making a room safe', j < wrong ? 0 : 1); out.insertAdjacentHTML('beforeend', fb('good', 'This room is safe!', 'Look around like this every time, before you leave a room.')); list.hidden = true; tog.remove(); done(); }
+    }));
+  }
+};
+function weekFit() {
+  const p = state.plan; if (!p) return { level: 0, kind: 'ok', title: '', text: '' };
+  const left = 168 - ['class', 'study', 'job', 'family', 'travel', 'sleep', 'life'].reduce((a, k) => a + p[k], 0);
+  if (left < 0) return { level: 0, left, kind: 'bad', title: `${-left} hours too many`, text: 'This week doesn\'t fit yet. What could change for a few weeks? Maybe fewer work hours, or more help at home.' };
+  if (p.sleep < 49) return { level: 1, left, kind: 'ok', title: `It fits, but sleep is low (${left} hours left)`, text: 'Less than 7 hours a night makes it hard to learn and to stay safe at clinical. Can you move something?' };
+  if (left < 5) return { level: 1, left, kind: 'ok', title: `It fits, but it's tight (${left} hours left)`, text: 'One sick day could break this plan. Try to keep 5 or more hours free.' };
+  return { level: 2, left, kind: 'good', title: `It fits! ${left} hours left`, text: 'You have room for surprises, like a late bus or a sick child.' };
+}
+
+/* ---------- Readiness report ---------- */
+const READY = .8, ALMOST = .6;   /* share of answers right on the first try */
+function readArea(a) {
+  if (a === 'paper' || a === 'time' || a === 'fit') {
+    const ans = state.checks[a] || {}, rows = a === 'fit' ? FIT : forPlace(CHECKS[a]);
+    const zero = rows.filter(r => ans[r[0]] === 0 || ans[r[0]] === undefined).length, one = rows.filter(r => ans[r[0]] === 1).length;
+    if (a === 'fit') return { level: zero === 0 ? 2 : zero <= 2 ? 1 : 0, text: zero === 0 ? 'You know what to expect.' : `${zero} thing${zero > 1 ? 's' : ''} to talk about` };
+    let level = zero ? 0 : one ? 1 : 2, text = `${rows.length - zero - one} of ${rows.length} ready to go`;
+    if (a === 'time') { const f = weekFit(); level = Math.min(level, f.level); text += f.left < 0 ? '. Your week is too full' : f.level < 2 ? '. Your week is tight' : '. Your week fits'; }
+    return { level, text };
+  }
+  const L = STOPS.flatMap(s => state.res[s.id] || []).filter(x => x.a === a), sum = L.reduce((t, x) => t + x.s, 0), r = L.length ? sum / L.length : 0;
+  const topics = [...new Set(L.filter(x => x.s < 1).map(x => x.t))];
+  return { level: r >= READY ? 2 : r >= ALMOST ? 1 : 0, text: `${Math.round(r * 100)}% right on the first try`, topics };
+}
+const LEVEL = ['Work on this', 'Almost there', 'Ready'];
+function reportData() {
+  const areas = AREA_ORDER.map(a => Object.assign({ a, name: AREAS[a].name, help: AREAS[a].help }, readArea(a)));
+  const first = [], soon = [], study = [], talk = [];
+  ['paper', 'time'].forEach(a => forPlace(CHECKS[a]).forEach(r => { const v = (state.checks[a] || {})[r[0]]; if (v !== 2) (v === 1 ? soon : first).push([P(r[1]), P(r[3])]); }));
+  const f = weekFit(); if (f.level < 2) (f.level === 0 ? first : soon).push(['My week', f.text]);
+  areas.forEach(x => { if (x.topics && x.topics.length) study.push([x.name, x.topics.join(', ') + '.' + (x.level < 2 ? ' ' + x.help : '')]); });
+  FIT.forEach(r => { if ((state.checks.fit || {})[r[0]] === 0) talk.push([P(r[1]), r[2]]); });
+  const low = Math.min(...areas.map(x => x.level));
+  return { areas, first, soon, study, talk, low };
+}
+function renderReport() {
+  if (nextIndex() !== -1) { view = { name: 'map' }; renderMap(); return; }
+  const d = reportData(), weak = d.areas.filter(x => x.level === 0).length;
+  const H = [['Not ready yet, and now you have a plan', `You have ${weak} area${weak > 1 ? 's' : ''} to work on before you start. That is much better to learn now than in week two. Begin with the first list below.`],
+             ['Almost ready!', 'You are close. Finish the steps below, and you can start with confidence.'],
+             ['You look ready to start!', 'Your plan is strong, and you know what is coming. Keep this report, and go take your first step.']][d.low];
+  const list = (title, rows, cls) => rows.length ? `<div class="card todo ${cls}"><h2>${title}</h2><ul>${rows.map(r => `<li><span class="box" aria-hidden="true"></span><span><b>${esc(r[0])}</b><br>${esc(r[1])}</span></li>`).join('')}</ul></div>` : '';
+  const ask = state.place === 'wa'
+    ? ['When is the next class, and when is orientation?', 'What days and hours are class, lab, and clinical?', 'Where will my lab and clinical be?', 'What can you help with: tutoring, travel, child care, or a computer?', 'What jobs do your graduates get, and how much do they pay?']
+    : ['Is this program approved by the state?', 'How many hours is it, and what does it cost?', 'What do I need to finish before day one?', 'How many of your students pass the state test on the first try?', 'What jobs do your graduates get, and how much do they pay?'];
+  app.innerHTML = `<div class="wrap report"><div class="rephead"><div class="doll small">${avatarSvg(state.look, gear())}</div><div><p class="eyebrow">My readiness report · ${T('{job}')} · ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p><p class="journeydone"><b>Journey complete!</b> You earned all six.</p><ul class="gearrow got6" aria-hidden="true">${STOPS.map(s => `<li class="got">${gearSvg(s.gear)}</li>`).join('')}</ul><h1>${H[0]}</h1><p class="lead">${H[1]}</p><p class="printonly">Name: ______________________________</p></div></div>
+    <div class="card"><h2>Where I am today</h2><ul class="areas">${d.areas.map(x => `<li class="l${x.level}"><span class="an">${esc(x.name)}<small>${esc(x.text)}</small></span><span class="meter" aria-hidden="true"><i></i><i></i><i></i></span><span class="al">${LEVEL[x.level]}</span></li>`).join('')}</ul></div>
+    ${list('Do these first', d.first, 'hot')}${list('Finish these', d.soon, '')}${list('Study these', d.study, '')}${list('Talk about these with someone who does this job', d.talk, '')}
+    <div class="card todo"><h2>Questions to ask the program</h2><ul>${ask.map(q => `<li><span class="box" aria-hidden="true"></span><span>${esc(q)}</span></li>`).join('')}</ul></div>
+    <div class="actions noprint"><button type="button" class="btn big" id="printBtn">Print or save as PDF</button><button type="button" class="btn secondary" data-go="map">Back to the map</button></div>
+    <p class="noprint"><b>Want to keep this report?</b> Print it or save it before you close this tab.</p>
+    <p class="muted small">This is a practice tool to help you plan. It is not a test, and it does not decide who gets into a program. Nothing here is sent to anyone. If you want help, show this page to program staff.</p></div>`;
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  announce(H[0]);
+  if (!state.cheered) { state.cheered = true; save(); setTimeout(() => confetti(true), 400); setTimeout(() => sfx('fanfare'), 400); setTimeout(() => hop(app.querySelector('.rephead .doll')), 600); }
+}
+
+/* ---------- clicks ---------- */
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-pick],[data-go],[data-stop],[data-look]');
+  if (!el || el.disabled) return;
+  if (el.dataset.look) {
+    state.look[el.dataset.look] = +el.dataset.v; save(); sfx('pick');
+    app.querySelectorAll(`[data-look="${el.dataset.look}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === el)));
+    const d = document.getElementById('doll'); d.innerHTML = avatarSvg(state.look, lookGear());
+  } else if (el.dataset.pick) {
+    /* The plan numbers and answers depend on the place, so a new place starts fresh */
+    if (state.place !== el.dataset.pick) { if (state.place && hasWork() && !el.dataset.sure) { el.dataset.sure = 1; el.querySelector('.btn').textContent = 'Tap again to start over here'; return; } resetAll(); state.cheered = false; }
+    state.place = el.dataset.pick; save(); go({ name: 'map' });
+  } else if (el.dataset.go) go({ name: el.dataset.go });
+  else go({ name: 'stop', i: +el.dataset.stop });
+});
+
+/* "Leave site?" only when there is work to lose. The browser writes the words; they can't be changed. */
+window.addEventListener('beforeunload', e => { if (hasWork()) { e.preventDefault(); e.returnValue = ''; } });
+
+applySettings();
+render();
+})();
+</script>
+</body>
+</html>

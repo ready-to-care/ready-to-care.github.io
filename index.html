@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready to Care</title>
+<meta name="description" content="Free games that help you get ready to train and work in health care.">
+<!--
+  Ready to Care: the front page of the series. Each game lives in its own folder.
+  To add a game: put it in a new folder and copy one of the cards in the list below.
+-->
+<style>
+:root{--bg:#eef9f6;--surface:#ffffff;--ink:#12302f;--muted:#47615f;--accent:#0b7480;--accent-ink:#ffffff;--line:#cbe3de;--focus:#b3441f;--r:14px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(#cff1ee,#eef9f6 460px,#f5fbee) no-repeat var(--bg);color:var(--ink);font:1.0625rem/1.55 var(--font)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
+main{flex:1;padding:48px 0 40px}
+.eyebrow{margin:0;font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(2.4rem,9vw,3.6rem);line-height:1.05;margin:.15em 0 .2em;color:var(--accent);letter-spacing:-.01em}
+.lead{font-size:1.15rem;margin:0 0 28px;max-width:34em}
+h2{font-size:1.15rem;margin:0 0 12px}
+.games{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.game{display:grid;grid-template-columns:88px 1fr;gap:18px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:18px 20px;color:inherit;text-decoration:none;box-shadow:0 2px 10px rgba(11,116,128,.08);transition:border-color .15s,transform .15s}
+.game:hover{border-color:var(--accent);transform:translateY(-2px)}
+.game svg{width:88px;height:88px}
+.game h3{margin:0;font-size:1.35rem}
+.game p{margin:4px 0 10px;color:var(--muted)}
+.play{display:inline-block;padding:8px 22px;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-weight:700}
+footer{border-top:1px solid var(--line);background:var(--surface);font-size:.85rem;color:var(--muted)}
+footer p{margin:10px 0}
+@media (max-width:440px){.game{grid-template-columns:1fr;text-align:left}.game svg{width:64px;height:64px}}
+@media (prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Free · No sign-up</p>
+  <h1>Ready to Care</h1>
+  <p class="lead">Thinking about a job in health care? Play the journey from student to your first shift, and find out what you're ready for.</p>
+  <h2>Choose a job</h2>
+  <ul class="games">
+    <li><a class="game" href="nursing-assistant/">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="16" fill="#dcf4ef"/><path d="M20 12L8 22L14 34L19 31V56H45V31L50 34L56 22L44 12L32 31Z" fill="#7c2340"/><path d="M20 12L32 34L44 12" stroke="#b4607c" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M25 14V27C25 34 29 37 32 37C35 37 39 34 39 27V14" stroke="#26323a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="42" r="4" fill="#c8d2d8" stroke="#26323a" stroke-width="2"/></svg>
+      <div><h3>Nursing Assistant</h3><p>NA-C in Washington, CNA in other states. About 35 minutes.</p><span class="play">Play</span></div>
+    </a></li>
+  </ul>
+</main>
+<footer><div class="wrap">
+  <p>Nothing you do is sent anywhere. Each game keeps your progress only in your own browser tab.</p>
+  <p>Created and developed by Joshua Porter · Built with help from Claude</p>
+</div></footer>
+</body>
+</html>
